@@ -21,6 +21,7 @@ import org.gradle.api.Project
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.named
+import org.jetbrains.dokka.gradle.DokkaExtension
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.abi.AbiValidationMultiplatformExtension
@@ -30,15 +31,16 @@ import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
  * A published multiplatform MESA library.
  *
  * Owns everything that must be identical across the published modules: the target set, the
- * toolchain, the API guarantees, and the coordinates. A module applying this declares only what
- * is genuinely its own — extra targets, dependencies, and its Maven metadata in
- * `gradle.properties`.
+ * toolchain, the API guarantees, API documentation, and the coordinates. A module applying this
+ * declares only what is genuinely its own — extra targets, dependencies, and its Maven metadata
+ * in `gradle.properties`.
  */
 class KmpLibraryConventionPlugin : Plugin<Project> {
 
     @OptIn(ExperimentalWasmDsl::class, ExperimentalAbiValidation::class)
     override fun apply(target: Project): Unit = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.multiplatform")
+        pluginManager.apply("org.jetbrains.dokka")
 
         group = property("publishingGroup") as String
         version = property("publishingVersion") as String
@@ -68,6 +70,18 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             macosX64()
             wasmJs {
                 browser()
+            }
+        }
+
+        extensions.configure<DokkaExtension> {
+            moduleName.set(property("publishingName") as String)
+            moduleVersion.set(property("publishingVersion") as String)
+            dokkaSourceSets.configureEach {
+                sourceLink {
+                    localDirectory.set(project.file("src"))
+                    remoteUrl("https://github.com/jkjamies/MESA-Android/tree/main/${project.name}/src")
+                    remoteLineSuffix.set("#L")
+                }
             }
         }
 

@@ -25,6 +25,18 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.spotless)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.dokka)
+}
+
+dokka {
+    moduleName.set("MESA")
+}
+
+dependencies {
+    dokka(project(":trapeze"))
+    dokka(project(":trapeze-navigation"))
+    dokka(project(":strata"))
+    dokka(project(":trapeze-test"))
 }
 
 spotless {

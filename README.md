@@ -2,6 +2,8 @@
 
 A multi-library project providing type-safe, MESA-inspired architecture for Compose Multiplatform. The libraries enforce strict separation between logic (StateHolder), presentation (UI), and identity (Screen) with a Circuit-style factory pattern for decoupled component resolution.
 
+**API Reference:** [jkjamies.github.io/MESA-Android](https://jkjamies.github.io/MESA-Android/) (Dokka for `trapeze`, `trapeze-navigation`, `strata`, and `trapeze-test`)
+
 ## Supported Platforms
 
 | Platform | Strata | Trapeze | Trapeze Navigation | Trapeze Test |
