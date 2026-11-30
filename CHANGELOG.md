@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Generated API documentation (Dokka → GitHub Pages).** Added Dokka `2.3.0` (Gradle plugin v2)
+  to `mesa.kmp.library` with root multi-module aggregation (`:trapeze`, `:trapeze-navigation`,
+  `:strata`, `:trapeze-test`) via `./gradlew :dokkaGeneratePublicationHtml` and
+  `.github/workflows/docs.yml`, publishing to GitHub Pages on every push to `main`.
+
 ### Changed
 - **AGP 9 native KMP & built-in Kotlin migration.** Migrated `mesa.kmp.android.library` from the
   deprecated `com.android.library` + `androidTarget` setup to `com.android.kotlin.multiplatform.library`

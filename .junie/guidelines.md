@@ -30,6 +30,9 @@ This file is the canonical guide for AI coding agents and contributors working i
 # Re-record API/ABI dumps after an intentional public API change
 ./gradlew updateKotlinAbi
 
+# Generate multi-module API documentation (HTML -> build/dokka/html/)
+./gradlew :dokkaGeneratePublicationHtml
+
 # Verify agent instruction mirrors match AGENTS.md
 scripts/sync-agent-docs.sh --check
 

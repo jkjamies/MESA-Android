@@ -19,6 +19,7 @@ Requires JDK 17+ and the Android SDK (for Android targets and instrumented tests
 | Auto-format Kotlin and `.gradle.kts` files | `./gradlew spotlessApply` |
 | Published API / ABI compatibility check | `./gradlew checkKotlinAbi` |
 | Update recorded ABI dumps after intentional API change | `./gradlew updateKotlinAbi` |
+| Multi-module API documentation (Dokka HTML) | `./gradlew :dokkaGeneratePublicationHtml` |
 | Android instrumented tests (requires emulator/device) | `./gradlew connectedAndroidTest` |
 | Strata JVM tests | `./gradlew :strata:jvmTest` |
 | Trapeze JVM tests | `./gradlew :trapeze:jvmTest` |
