@@ -25,7 +25,7 @@ Platform-specific concerns like `Parcelable` are handled via `expect/actual` dec
 | Library | Artifact | Purpose | Key Components |
 |---------|----------|---------|----------------|
 | **Trapeze** | `com.jkjamies:trapeze` | Core architecture | `TrapezeStateHolder`, `TrapezeState`, `TrapezeScreen`, `TrapezeEvent`, `TrapezeContent`, `Trapeze`, `TrapezeCompositionLocals`, `TrapezeMessage`, `TrapezeMessageManager`, `TrapezeNavigationResult` |
-| **Trapeze Navigation** | `com.jkjamies:trapeze-navigation` | Navigation layer | `NavigableTrapezeContent`, `TrapezeBackStack`, `TrapezeNavigator`, `LocalTrapezeNavigator`, `LocalTrapezeBackStack`, `LocalTrapezeBackStackEntry`, `rememberNavigationResult`, `NavigationResultEffect` |
+| **Trapeze Navigation** | `com.jkjamies:trapeze-navigation` | Navigation layer | `NavigableTrapezeContent`, `TrapezeBackStack`, `TrapezeNavigator`, `LocalTrapezeNavigator`, `LocalTrapezeBackStack`, `LocalTrapezeBackStackEntry`, `rememberNavigationResult`, `NavigationResultEffect`, `TrapezeTransitions` |
 | **Strata** | `com.jkjamies:strata` | Business logic | `StrataInteractor`, `StrataSubjectInteractor`, `StrataResult`, `strataLaunch` |
 | **Trapeze Test** | `com.jkjamies:trapeze-test` | Test utilities | `TrapezeStateHolder.test`, `FakeTrapezeNavigator`, `TestEventSink`, `TrapezeReceiveTurbine`, `NavigationEvent` |
 | **MESA BOM** | `com.jkjamies:mesa-bom` | Bill of Materials | Aligns versions of all MESA libraries |
@@ -325,6 +325,28 @@ on the stack and pops the backstack. At the root it stays out of the way, so the
 finishes as usual. Opt out with `handleBack = false` if you want to drive back yourself.
 
 On targets with no system back affordance this is a no-op and the host drives the backstack.
+
+### Screen Transitions
+
+`NavigableTrapezeContent` animates between screens using `TrapezeTransitions.SlideHorizontally` by
+default. Pass `transition` to change it (`TrapezeTransitions.Fade`, `TrapezeTransitions.None`, or
+a custom transition against Compose's `AnimatedContentTransitionScope`):
+
+```kotlin
+NavigableTrapezeContent(navigator, backStack, transition = TrapezeTransitions.Fade)
+
+NavigableTrapezeContent(navigator, backStack) { direction ->
+    if (direction == TrapezeNavigationDirection.Forward) {
+        slideIntoContainer(SlideDirection.Up) togetherWith fadeOut()
+    } else {
+        fadeIn() togetherWith slideOutOfContainer(SlideDirection.Down)
+    }
+}
+```
+
+Use `TrapezeTransitions.None` in screenshot or deterministic UI tests to disable in-flight
+animations. `TrapezeNavigationDirection` is derived from whether the outgoing entry remains on the
+stack, so `popTo` / `popToRoot` removing multiple entries still animates as one backward move.
 
 ### Retained State and Scopes
 

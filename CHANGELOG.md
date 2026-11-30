@@ -99,6 +99,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strataLaunch`/`strataLaunchWithResult` no longer throw `IllegalStateException` on an
   already-cancelled scope. An event arriving as the composition is torn down is a normal
   outcome; the returned `Job` is simply already cancelled.
+- **Draft release workflow no longer fails with HTTP 422.** `publish.yml` passed `--cleanup-tag`
+  when deleting existing draft releases, which fail because draft releases have no git tag.
+  `--cleanup-tag` is removed and tag values are passed through `env:` instead of inline
+  expression interpolation.
 
 ### Changed
 - **Breaking:** `TrapezeMessage(Throwable)` is removed. The user-facing string must be supplied
@@ -124,7 +128,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   behind either. It is now a stated policy: 27 for the published libraries, 28 for the sample.
   The conventions are `Plugin<Project>` classes rather than precompiled script plugins, because
   the accessor-generation probe cannot see this build's AGP compatibility flags.
-- `GEMINI.md` and `.junie/guidelines.md` now point at `CLAUDE.md` instead of duplicating it.
+- `AGENTS.md` is now the canonical agent instruction file, kept byte-identical across `CLAUDE.md`,
+  `GEMINI.md`, `.junie/guidelines.md`, and `.github/copilot-instructions.md` via
+  `scripts/sync-agent-docs.sh`, `.githooks/pre-commit`, and the CI `Agent instructions in sync`
+  job. Added `SECURITY.md` and `CONTRIBUTING.md`, and updated `.claude/skills/` to match current
+  conventions.
 - `trapeze-test` moves to 0.3.0, aligning it with the other modules. It sat at 0.2.0 while the
   library it is built against changed, and the publish workflow skips versions that already
   exist — so it would never have been republished against the reworked `trapeze`.

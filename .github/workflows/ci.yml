@@ -30,6 +30,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check-instructions:
+    name: Agent instructions in sync
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify agent instruction mirrors match AGENTS.md
+        run: scripts/sync-agent-docs.sh --check
+
   build:
     runs-on: ubuntu-latest
 

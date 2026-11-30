@@ -39,19 +39,21 @@ Read enough surrounding context to understand the code's intent — not just the
 Identify the root cause. Common categories:
 
 ### Build Errors
-- Missing imports or dependencies
-- Type mismatches or incorrect generics
+- Missing imports or dependencies (check `api(...)` vs `implementation(...)` when public types cross module boundaries)
+- Type mismatches or incorrect generics (check `TrapezeUi` parameter order: `(modifier: Modifier, state: S)`)
 - Unresolved references (renamed/moved symbols)
+- Missing `public` visibility or explicit return types in published modules (`explicitApi()`)
+- Published ABI drift (`./gradlew checkKotlinAbi` — verify whether the change is intentional before running `./gradlew updateKotlinAbi`)
 - Incompatible dependency versions
 - Missing `@AssistedInject` / `@AssistedFactory` wiring
 - Missing `@ContributesBinding` or `@ContributesIntoSet`
 
 ### Runtime Crashes
 - NullPointerException from unguarded access
-- ClassCastException from incorrect type assumptions
+- ClassCastException on `Function4` / `ComposableLambdaImpl` (returning a composable lambda instead of `::FooUi` from `Trapeze.UiFactory.create`)
 - IllegalStateException from incorrect lifecycle usage
-- Coroutine cancellation issues
-- Missing Parcelable implementations
+- Coroutine cancellation issues (or passing a `Job` in `strataLaunch` context)
+- Missing `Parcelable` implementations or stripped `CREATOR` under R8
 
 ### Test Failures
 - Assertion mismatches (expected vs actual)

@@ -1,18 +1,34 @@
-# CLAUDE.md
+<!--
+  AGENTS.md is the canonical project instructions for this repository.
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+  CLAUDE.md, GEMINI.md, .junie/guidelines.md, and .github/copilot-instructions.md are
+  byte-identical copies, kept in sync by the "Agent instructions in sync" CI job. Edit this
+  file, then run:
+
+      scripts/sync-agent-docs.sh
+-->
+
+# MESA-Android Project Guide
+
+This file is the canonical guide for AI coding agents and contributors working in this repository.
 
 ## Build & Test Commands
 
 ```bash
-# Build everything
+# Build everything (includes JVM/KMP unit tests and Android Lint)
 ./gradlew build
 
-# Run all checks (all platform-specific test tasks + verification)
-./gradlew check
+# Verify published API/ABI dumps match compiled libraries
+./gradlew checkKotlinAbi
+
+# Re-record API/ABI dumps after an intentional public API change
+./gradlew updateKotlinAbi
+
+# Verify agent instruction mirrors match AGENTS.md
+scripts/sync-agent-docs.sh --check
 
 # Run all Android instrumented tests (requires emulator/device)
-./gradlew connectedAndroidTest
+./gradlew connectedDebugAndroidTest
 
 # Run tests for a specific module
 ./gradlew :strata:jvmTest                                       # Strata (pure Kotlin/JVM)
@@ -38,7 +54,7 @@ A Pure-Compose driven architectural library implementing the **MESA framework** 
 | Library | Artifact | Purpose | Key Exports |
 |---------|----------|---------|-------------|
 | **Trapeze** | `com.jkjamies:trapeze` | Core architecture | `TrapezeStateHolder`, `TrapezeState`, `TrapezeScreen`, `TrapezeEvent`, `TrapezeContent`, `Trapeze`, `TrapezeCompositionLocals`, `TrapezeMessage`, `TrapezeMessageManager`, `TrapezeNavigationResult` |
-| **Trapeze Navigation** | `com.jkjamies:trapeze-navigation` | Navigation layer | `NavigableTrapezeContent`, `TrapezeBackStack`, `TrapezeNavigator`, `LocalTrapezeNavigator`, `LocalTrapezeBackStack`, `rememberNavigationResult`, `NavigationResultEffect` |
+| **Trapeze Navigation** | `com.jkjamies:trapeze-navigation` | Navigation layer | `NavigableTrapezeContent`, `TrapezeBackStack`, `TrapezeNavigator`, `LocalTrapezeNavigator`, `LocalTrapezeBackStack`, `LocalTrapezeBackStackEntry`, `rememberNavigationResult`, `NavigationResultEffect`, `TrapezeTransitions` |
 | **Strata** | `com.jkjamies:strata` | Business logic layer | `StrataInteractor`, `StrataSubjectInteractor`, `StrataResult`, `strataLaunch` |
 | **Trapeze Test** | `com.jkjamies:trapeze-test` | Test utilities | `TrapezeStateHolder.test`, `FakeTrapezeNavigator`, `TestEventSink`, `TrapezeReceiveTurbine`, `NavigationEvent` |
 | **MESA BOM** | `com.jkjamies:mesa-bom` | Bill of Materials | Aligns versions of all MESA libraries |
@@ -702,3 +718,41 @@ Every target is covered, in three flavours of dump:
 | `api/{module}.klib.api` | Every native and wasm target, listed in the file's `// Targets:` header |
 
 `:strata` has no Android target, so its JVM dump is `api/strata.api` rather than `api/jvm/…`.
+
+---
+
+## Instruction Mirrors & Skills
+
+### Instruction Mirrors
+`AGENTS.md` is the canonical source of truth. `CLAUDE.md`, `GEMINI.md`, `.junie/guidelines.md`,
+and `.github/copilot-instructions.md` are **byte-identical copies**. Edit `AGENTS.md`, then run:
+
+```bash
+scripts/sync-agent-docs.sh
+```
+
+The `Agent instructions in sync` CI job fails the build when any mirror diverges. Enable the
+pre-commit hook to catch drift before committing:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+### Skills
+Repository skills live in `.claude/skills/`. Prefer them over ad-hoc scaffolding — they encode
+the conventions in this document:
+
+| Skill | Purpose |
+|:---|:---|
+| `add-feature` | Scaffold a feature module (`api` / `domain` / `data` / `presentation`) |
+| `add-screen` | Add a Screen + State + Event + StateHolder + UI + Factories + tests |
+| `add-interactor` | Scaffold a `StrataInteractor` or `StrataSubjectInteractor` with fake and test |
+| `add-tests` | Add or extend JVM unit tests and Compose UI tests for changed files |
+| `review` | Quick diff review |
+| `prepare-pr` | Pre-merge audit |
+| `security-check` | Security-focused pass |
+| `fix` | Targeted fix for a build error, crash, or failing test |
+| `bump-version` | Update module `gradle.properties` versions and release notes |
+
+When public library APIs or build conventions change, update the affected skills in the same PR —
+a stale skill generates code against the old API.

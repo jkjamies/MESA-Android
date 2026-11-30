@@ -89,24 +89,27 @@ Present findings with checkboxes as you go:
 - [ ] **Lazy for heavy deps:** Heavy dependencies use `Lazy<T>`
 - [ ] **Event safety:** Event sink wrapped with `wrapEventSink()` in StateHolder
 - [ ] **Screen is pure key:** Screen type parameter `T` preserved but screen instance never stored in StateHolder
-- [ ] **Factory pattern:** StateHolders created via `@AssistedInject` with factory; screen args extracted in factory, not in StateHolder
-- [ ] **Navigation:** `TrapezeNavigator` used correctly; navigation results follow the `popWithResult` / `rememberNavigationResult` pattern
-- [ ] **Messages:** Transient UI messages use `TrapezeMessageManager`, not side channels
+- [ ] **Factory pattern:** StateHolders created via `@AssistedInject` with factory; screen args extracted in factory, not in StateHolder; `UiFactory.create` returns `::FooUi` function reference (never a composable lambda)
+- [ ] **Navigation:** `TrapezeNavigator` used correctly; navigation results follow `popWithResult` + `rememberNavigationResult` / `NavigationResultEffect`; screen transitions use `TrapezeTransitions` where configured
+- [ ] **Messages:** Transient UI messages use `TrapezeMessageManager` with explicit user-facing copy in `TrapezeMessage(message, cause)` (never derive displayed text from `throwable.message`)
 
 ### Strata Conventions
 - [ ] Interactors return `StrataResult`, not raw exceptions
-- [ ] `StrataSubjectInteractor` triggered in UI/Logic layer (e.g., `LaunchedEffect`), not in `init`
-- [ ] `strataLaunch` used for coroutine work (defaults to `Dispatchers.Default`)
-- [ ] `StrataResult` extensions used idiomatically (`onSuccess`, `onFailure`, `fold`, `map`, etc.)
+- [ ] `StrataInteractor` overrides `ambientLoadingDelay` / `defaultTimeout` or uses `StrataUserInitiatedParams` when appropriate
+- [ ] `StrataSubjectInteractor` triggered in UI/Logic layer (e.g., `LaunchedEffect`), not in `init`; uses `stop()` / `distinctValues` where appropriate
+- [ ] `strataLaunch` used for coroutine work (defaults to `Dispatchers.Default`, no `Job` passed in `context`)
+- [ ] `StrataResult` extensions used idiomatically (`onSuccess`, `onFailure`, `fold`, `map`, `flatMap`, `recover`, etc.)
 
 ### Module Structure & Clean Architecture
-- [ ] `api/` modules have no internal dependencies
-- [ ] `presentation/` depends on `api/` and `domain/`, not `data/`
-- [ ] `domain/` depends on `api/` and `data/`, not `presentation/`
+- [ ] `api/` modules have no internal feature dependencies
+- [ ] `presentation/` depends on `api/` only (not `domain/` or `data/`)
+- [ ] `domain/` depends on `api/` only (not `data/` or `presentation/`)
+- [ ] `data/` depends on `domain/` (not `presentation/`)
+- [ ] Dependencies whose types appear in public APIs are declared with `api(...)`, not `implementation(...)`
 - [ ] Feature isolation maintained — no cross-feature `presentation/` imports
-- [ ] Use cases / interactors are in `domain/` or `api/`
-- [ ] Repository interfaces in `domain/` or `api/`, implementations in `data/`
-- [ ] No Android framework imports in `domain/` or `api/` (except Parcelable for Screen)
+- [ ] Use cases / interactors are in `domain/` (implementations) and `api/` (abstractions)
+- [ ] Repository interfaces in `domain/`, implementations in `data/`
+- [ ] No Android framework imports in `domain/` or `api/` (except `Parcelable` for Screen)
 
 ### DI (Metro)
 - [ ] `@ContributesBinding` used for interface bindings
@@ -114,8 +117,11 @@ Present findings with checkboxes as you go:
 - [ ] `@AssistedInject` / `@AssistedFactory` used correctly for runtime params
 - [ ] No manual graph wiring that should be automated
 
-### License
-- [ ] All new source files have the Apache 2.0 license header with correct year
+### Published Libraries, License & Docs
+- [ ] Published library changes satisfy `explicitApi()` and pass `./gradlew checkKotlinAbi` (or intentionally update `{module}/api/` via `./gradlew updateKotlinAbi`)
+- [ ] All new source and build files have the Apache 2.0 license header with correct year
+- [ ] If `AGENTS.md` was edited, `scripts/sync-agent-docs.sh` was run so all four mirrors match
+- [ ] If public library API or build conventions changed, affected `.claude/skills/` were updated in the same PR
 
 ---
 

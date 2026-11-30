@@ -165,11 +165,11 @@ class {Name}Test : BehaviorSpec({
 
 ### Fake Creation
 
-When dependencies need faking, create Fake classes in a `fakes/` subpackage:
+When dependencies need faking, create Fake classes in `src/test/.../fakes/`:
 
 - Extend the abstract class or implement the interface directly
 - Provide controllable state (e.g., `shouldFail: Boolean` constructor param, `MutableStateFlow` for observables, `mutableListOf` to record calls)
-- If the same Fake is needed in both `src/test/` and `src/androidTest/`, create it in both source sets under their respective `fakes/` subpackages (they do not share code)
+- StateHolder tests run on the JVM via `trapeze-test`, and `src/androidTest/` covers stateless UI composables using `TestData`, so fakes do not need to be duplicated into `src/androidTest/`
 
 ---
 
