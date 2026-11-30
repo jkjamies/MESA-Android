@@ -35,7 +35,6 @@ dependencies {
     implementation(libs.plugins.android.library.marker())
     implementation(libs.plugins.android.kmp.library.marker())
     implementation(libs.plugins.android.application.marker())
-    implementation(libs.plugins.jetbrains.compose.marker())
 }
 
 // `Plugin<Project>` classes configure extensions through typed AGP and Kotlin APIs without

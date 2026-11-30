@@ -32,9 +32,9 @@ kotlin {
             //   - compose.animation supplies `AnimatedContentTransitionScope` and
             //     `ContentTransform`, which `TrapezeTransitionSpec` is written in terms of.
             api(project(":trapeze"))
-            api(compose.runtime)
-            api(compose.ui)
-            api(compose.animation)
+            api(libs.compose.multiplatform.runtime)
+            api(libs.compose.multiplatform.ui)
+            api(libs.compose.multiplatform.animation)
         }
         androidMain.dependencies {
             // Supplies the BackHandler actual. Internal to this module, so `implementation`.

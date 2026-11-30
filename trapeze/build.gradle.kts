@@ -31,8 +31,8 @@ kotlin {
             //   - coroutines: `wrapEventSink` exposes a `CoroutineScope` receiver.
             // Declaring them as `implementation` would keep them off the consumer's
             // compile classpath and make the published artifact unusable.
-            api(compose.runtime)
-            api(compose.ui)
+            api(libs.compose.multiplatform.runtime)
+            api(libs.compose.multiplatform.ui)
             api(libs.kotlinx.coroutines.core)
         }
         jvmTest.dependencies {

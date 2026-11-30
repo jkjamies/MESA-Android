@@ -35,7 +35,6 @@ class KmpAndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
         pluginManager.apply(KmpLibraryConventionPlugin::class.java)
         pluginManager.apply("com.android.kotlin.multiplatform.library")
-        pluginManager.apply("org.jetbrains.compose")
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
 
         extensions.configure<KotlinMultiplatformExtension> {
