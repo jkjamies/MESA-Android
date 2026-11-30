@@ -24,10 +24,7 @@ data object TestScreen : TrapezeScreen {
     override fun writeToParcel(dest: Parcel, flags: Int) {}
 }
 
-data class TestState(
-    val count: Int = 0,
-    val eventSink: (TestEvent) -> Unit = {}
-) : TrapezeState
+data class TestState(val count: Int = 0, val eventSink: (TestEvent) -> Unit = {}) : TrapezeState
 
 sealed interface TestEvent : TrapezeEvent {
     data object Action : TestEvent

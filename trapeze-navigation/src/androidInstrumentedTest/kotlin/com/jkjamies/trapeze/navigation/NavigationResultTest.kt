@@ -35,10 +35,14 @@ import org.junit.Rule
 import org.junit.Test
 
 @Parcelize
-private data class ResultScreen(val id: Int) : TrapezeScreen, Parcelable
+private data class ResultScreen(val id: Int) :
+    TrapezeScreen,
+    Parcelable
 
 @Parcelize
-private data class TestResult(val value: String) : TrapezeNavigationResult, Parcelable
+private data class TestResult(val value: String) :
+    TrapezeNavigationResult,
+    Parcelable
 
 class NavigationResultTest {
 
@@ -50,12 +54,12 @@ class NavigationResultTest {
     private fun WithBackStack(
         backStack: TrapezeBackStack,
         entry: TrapezeBackStackEntry = backStack.currentEntry,
-        content: @Composable () -> Unit
+        content: @Composable () -> Unit,
     ) {
         CompositionLocalProvider(
             LocalTrapezeBackStack provides backStack,
             LocalTrapezeBackStackEntry provides entry,
-            content = content
+            content = content,
         )
     }
 

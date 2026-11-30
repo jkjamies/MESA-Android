@@ -40,7 +40,9 @@ import org.junit.Rule
 import org.junit.Test
 
 @Parcelize
-private data class IdScreen(val id: Int) : TrapezeScreen, Parcelable
+private data class IdScreen(val id: Int) :
+    TrapezeScreen,
+    Parcelable
 
 private data class CounterState(val count: Int, val bump: () -> Unit) : TrapezeState
 

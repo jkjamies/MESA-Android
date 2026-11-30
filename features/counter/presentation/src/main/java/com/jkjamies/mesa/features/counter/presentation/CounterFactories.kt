@@ -16,40 +16,33 @@
 
 package com.jkjamies.mesa.features.counter.presentation
 
+import com.jkjamies.mesa.core.presentation.AppInterop
 import com.jkjamies.trapeze.Trapeze
 import com.jkjamies.trapeze.TrapezeNavigator
 import com.jkjamies.trapeze.TrapezeScreen
 import com.jkjamies.trapeze.TrapezeStateHolder
 import com.jkjamies.trapeze.TrapezeUi
-import com.jkjamies.mesa.core.presentation.AppInterop
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.Inject
 
 /**
  * Factory that creates [CounterStateHolder] for [CounterScreen].
  */
 @ContributesIntoSet(AppScope::class)
-class CounterStateHolderFactory(
-    private val factory: CounterStateHolder.Factory,
-    private val appInterop: AppInterop
-) : Trapeze.StateHolderFactory {
-    override fun create(
-        screen: TrapezeScreen,
-        navigator: TrapezeNavigator?
-    ): TrapezeStateHolder<*, *, *>? {
-        return if (screen is CounterScreen && navigator != null) {
+class CounterStateHolderFactory(private val factory: CounterStateHolder.Factory, private val appInterop: AppInterop) :
+    Trapeze.StateHolderFactory {
+    override fun create(screen: TrapezeScreen, navigator: TrapezeNavigator?): TrapezeStateHolder<*, *, *>? =
+        if (screen is CounterScreen && navigator != null) {
             factory.create(screen.initialCount, appInterop, navigator)
-        } else null
-    }
+        } else {
+            null
+        }
 }
 
 /**
  * Factory that provides [CounterUi] for [CounterScreen].
  */
 @ContributesIntoSet(AppScope::class)
-class CounterUiFactory() : Trapeze.UiFactory {
-    override fun create(screen: TrapezeScreen): TrapezeUi<*>? {
-        return if (screen is CounterScreen) ::CounterUi else null
-    }
+class CounterUiFactory : Trapeze.UiFactory {
+    override fun create(screen: TrapezeScreen): TrapezeUi<*>? = if (screen is CounterScreen) ::CounterUi else null
 }

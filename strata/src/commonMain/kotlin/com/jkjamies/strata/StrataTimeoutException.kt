@@ -24,7 +24,5 @@ import kotlin.time.Duration
  * Unlike [kotlinx.coroutines.TimeoutCancellationException], this is a [StrataException]
  * and is captured as [StrataResult.Failure] rather than propagating as a cancellation.
  */
-public class StrataTimeoutException(
-    public val duration: Duration,
-    cause: Throwable
-) : StrataException("Execution timed out after $duration", cause)
+public class StrataTimeoutException(public val duration: Duration, cause: Throwable) :
+    StrataException("Execution timed out after $duration", cause)

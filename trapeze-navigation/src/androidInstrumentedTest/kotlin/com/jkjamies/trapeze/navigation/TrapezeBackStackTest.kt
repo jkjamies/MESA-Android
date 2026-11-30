@@ -26,7 +26,9 @@ import org.junit.Rule
 import org.junit.Test
 
 @Parcelize
-private data class TestScreen(val id: Int) : TrapezeScreen, Parcelable
+private data class TestScreen(val id: Int) :
+    TrapezeScreen,
+    Parcelable
 
 class TrapezeBackStackTest {
 

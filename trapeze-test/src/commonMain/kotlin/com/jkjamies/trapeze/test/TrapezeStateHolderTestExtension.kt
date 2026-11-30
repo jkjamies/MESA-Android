@@ -43,10 +43,9 @@ import com.jkjamies.trapeze.TrapezeStateHolder
  * }
  * ```
  */
-public suspend fun <S : TrapezeScreen, T : TrapezeState, E : TrapezeEvent>
-    TrapezeStateHolder<S, T, E>.test(
-        validate: suspend TrapezeReceiveTurbine<T>.() -> Unit,
-    ) {
+public suspend fun <S : TrapezeScreen, T : TrapezeState, E : TrapezeEvent> TrapezeStateHolder<S, T, E>.test(
+    validate: suspend TrapezeReceiveTurbine<T>.() -> Unit,
+) {
     moleculeFlow(RecompositionMode.Immediate) {
         produceState()
     }

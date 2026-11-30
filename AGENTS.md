@@ -18,6 +18,12 @@ This file is the canonical guide for AI coding agents and contributors working i
 # Build everything (includes JVM/KMP unit tests and Android Lint)
 ./gradlew build
 
+# Check formatting, Apache 2.0 license headers, and static analysis
+./gradlew spotlessCheck detekt
+
+# Auto-format Kotlin and Gradle Kotlin DSL files
+./gradlew spotlessApply
+
 # Verify published API/ABI dumps match compiled libraries
 ./gradlew checkKotlinAbi
 

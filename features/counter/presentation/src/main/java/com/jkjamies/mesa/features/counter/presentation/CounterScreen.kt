@@ -16,24 +16,26 @@
 
 package com.jkjamies.mesa.features.counter.presentation
 
+import android.os.Parcelable
 import com.jkjamies.trapeze.TrapezeEvent
+import com.jkjamies.trapeze.TrapezeMessage
 import com.jkjamies.trapeze.TrapezeScreen
 import com.jkjamies.trapeze.TrapezeState
 import kotlinx.parcelize.Parcelize
-import android.os.Parcelable
-import com.jkjamies.trapeze.TrapezeMessage
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @Parcelize
 data class CounterScreen(
-    val initialCount: Int = 0 // Keeping it simple, no user name for now based on requirements
-) : TrapezeScreen, Parcelable
+    // Keeping it simple, no user name for now based on requirements
+    val initialCount: Int = 0,
+) : TrapezeScreen,
+    Parcelable
 
 data class CounterState(
     val count: Int,
     val trapezeMessage: TrapezeMessage? = null,
-    val eventSink: (CounterEvent) -> Unit
+    val eventSink: (CounterEvent) -> Unit,
 ) : TrapezeState
 
 sealed interface CounterEvent : TrapezeEvent {

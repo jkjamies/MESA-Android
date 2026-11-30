@@ -15,6 +15,8 @@ Requires JDK 17+ and the Android SDK (for Android targets and instrumented tests
 | What | Command |
 |:---|:---|
 | Full build, JVM/KMP unit tests, and Android Lint | `./gradlew build` |
+| Formatting, license headers, and static analysis | `./gradlew spotlessCheck detekt` |
+| Auto-format Kotlin and `.gradle.kts` files | `./gradlew spotlessApply` |
 | Published API / ABI compatibility check | `./gradlew checkKotlinAbi` |
 | Update recorded ABI dumps after intentional API change | `./gradlew updateKotlinAbi` |
 | Android instrumented tests (requires emulator/device) | `./gradlew connectedDebugAndroidTest` |
@@ -22,8 +24,9 @@ Requires JDK 17+ and the Android SDK (for Android targets and instrumented tests
 | Trapeze JVM tests | `./gradlew :trapeze:jvmTest` |
 | Agent docs in sync | `scripts/sync-agent-docs.sh --check` |
 
-CI runs `./gradlew build`, `./gradlew checkKotlinAbi`, `scripts/sync-agent-docs.sh --check`, and
-`./gradlew connectedDebugAndroidTest` on API 28 and API 34 emulators.
+CI runs `./gradlew spotlessCheck detekt`, `./gradlew build`, `./gradlew checkKotlinAbi`,
+`scripts/sync-agent-docs.sh --check`, and `./gradlew connectedDebugAndroidTest` on API 28 and
+API 34 emulators.
 
 ## Architecture rules
 

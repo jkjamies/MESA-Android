@@ -38,14 +38,14 @@ import androidx.compose.ui.unit.dp
 fun CounterUi(modifier: Modifier = Modifier, state: CounterState) {
     Box(
         modifier = modifier.fillMaxSize().padding(16.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = "Count: ${state.count}",
-                style = MaterialTheme.typography.displayLarge
+                style = MaterialTheme.typography.displayLarge,
             )
 
             state.trapezeMessage?.let { message ->
@@ -53,15 +53,15 @@ fun CounterUi(modifier: Modifier = Modifier, state: CounterState) {
                 Text(
                     text = message.message,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
-            
+
             Spacer(modifier = Modifier.height(32.dp))
-            
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 Button(onClick = { state.eventSink(CounterEvent.Decrement) }) {
                     Text("-")
@@ -98,8 +98,14 @@ fun CounterUi(modifier: Modifier = Modifier, state: CounterState) {
                     }
                 },
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = if (trapezeMessage != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                )
+                    containerColor = if (trapezeMessage !=
+                        null
+                    ) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                ),
             ) {
                 Text(if (trapezeMessage != null) "Clear Error" else "Throw Error")
             }

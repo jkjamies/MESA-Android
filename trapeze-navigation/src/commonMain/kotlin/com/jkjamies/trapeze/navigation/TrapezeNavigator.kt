@@ -17,8 +17,8 @@
 package com.jkjamies.trapeze.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -63,10 +63,7 @@ public val LocalTrapezeBackStackEntry: ProvidableCompositionLocal<TrapezeBackSta
  * @param onRootPop Optional callback when pop is called on the root screen.
  */
 @Composable
-public fun rememberTrapezeNavigator(
-    backStack: TrapezeBackStack,
-    onRootPop: (() -> Unit)? = null
-): TrapezeNavigator {
+public fun rememberTrapezeNavigator(backStack: TrapezeBackStack, onRootPop: (() -> Unit)? = null): TrapezeNavigator {
     val currentOnRootPop by rememberUpdatedState(onRootPop)
     return remember(backStack) {
         object : TrapezeNavigator {
@@ -95,9 +92,7 @@ public fun rememberTrapezeNavigator(
                 backStack.popToRoot()
             }
 
-            override fun popTo(screen: TrapezeScreen): Boolean {
-                return backStack.popTo(screen)
-            }
+            override fun popTo(screen: TrapezeScreen): Boolean = backStack.popTo(screen)
         }
     }
 }

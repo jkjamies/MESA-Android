@@ -37,71 +37,85 @@ private const val KEY_RESULTS = "results"
  * it its saved UI state and pending results — across process death.
  */
 public fun TrapezeBackStack.Companion.saver(): Saver<TrapezeBackStack, *> = Saver(
-    save = { backStack ->
-        val bundle = Bundle()
-        val entries = backStack.entries
-        bundle.putParcelableArrayList(KEY_SCREENS, ArrayList(entries.map { it.screen }))
-        bundle.putStringArrayList(KEY_IDS, ArrayList(entries.map { it.id }))
-
-        val resultsBundle = Bundle()
-        backStack.resultsSnapshot().forEach { (entryId, forEntry) ->
-            val entryBundle = Bundle()
-            forEntry.forEach { (key, value) -> entryBundle.putParcelable(key, value) }
-            resultsBundle.putBundle(entryId, entryBundle)
-        }
-        bundle.putBundle(KEY_RESULTS, resultsBundle)
-        bundle
-    },
+    save = { backStack -> saveBackStack(backStack) },
     restore = { bundle ->
-        val screens = bundle.parcelableArrayList(KEY_SCREENS)
-        val ids = bundle.getStringArrayList(KEY_IDS)
-
-        // A screen that no longer unparcels — a renamed class, a CREATOR stripped by R8 —
-        // must not be silently skipped: dropping an entry from the middle of the stack
-        // rewrites the user's history into something they never navigated. Restore the
-        // longest valid prefix instead, and say so.
-        val entries = buildList {
-            if (screens == null || ids == null || screens.size != ids.size) return@buildList
-            for (index in screens.indices) {
-                val screen = screens[index] as? TrapezeScreen
-                if (screen == null) {
-                    val dropped = screens.size - index
-                    Log.w(
-                        "TrapezeBackStack",
-                        "Could not restore backstack entry at index $index. Truncating the " +
-                            "restored backstack here; $dropped " +
-                            "${if (dropped == 1) "entry was" else "entries were"} dropped."
-                    )
-                    return@buildList
-                }
-                add(TrapezeBackStackEntry(screen, ids[index]))
-            }
-        }
+        val entries = restoreEntries(bundle)
         if (entries.isEmpty()) return@Saver null
 
         val backStack = TrapezeBackStack(entries.first().screen)
         backStack.restore(entries)
 
-        val resultsBundle = bundle.getBundle(KEY_RESULTS)
-        if (resultsBundle != null) {
-            val liveIds = entries.mapTo(mutableSetOf()) { it.id }
-            val restored = mutableMapOf<String, Map<String, TrapezeNavigationResult>>()
-            for (entryId in resultsBundle.keySet()) {
-                // Results addressed to an entry that did not survive restore have nowhere to go.
-                if (entryId !in liveIds) continue
-                val entryBundle = resultsBundle.getBundle(entryId) ?: continue
-                val forEntry = mutableMapOf<String, TrapezeNavigationResult>()
-                for (key in entryBundle.keySet()) {
-                    val result = entryBundle.parcelable(key)
-                    if (result is TrapezeNavigationResult) forEntry[key] = result
-                }
-                if (forEntry.isNotEmpty()) restored[entryId] = forEntry
-            }
-            backStack.restoreResults(restored)
+        bundle.getBundle(KEY_RESULTS)?.let { resultsBundle ->
+            backStack.restoreResults(restoreResults(resultsBundle, entries))
         }
         backStack
-    }
+    },
 )
+
+private fun saveBackStack(backStack: TrapezeBackStack): Bundle {
+    val bundle = Bundle()
+    val entries = backStack.entries
+    bundle.putParcelableArrayList(KEY_SCREENS, ArrayList(entries.map { it.screen }))
+    bundle.putStringArrayList(KEY_IDS, ArrayList(entries.map { it.id }))
+
+    val resultsBundle = Bundle()
+    backStack.resultsSnapshot().forEach { (entryId, forEntry) ->
+        val entryBundle = Bundle()
+        forEntry.forEach { (key, value) -> entryBundle.putParcelable(key, value) }
+        resultsBundle.putBundle(entryId, entryBundle)
+    }
+    bundle.putBundle(KEY_RESULTS, resultsBundle)
+    return bundle
+}
+
+private fun restoreEntries(bundle: Bundle): List<TrapezeBackStackEntry> {
+    val screens = bundle.parcelableArrayList(KEY_SCREENS)
+    val ids = bundle.getStringArrayList(KEY_IDS)
+    if (screens == null || ids == null || screens.size != ids.size) return emptyList()
+
+    // A screen that no longer unparcels — a renamed class, a CREATOR stripped by R8 —
+    // must not be silently skipped: dropping an entry from the middle of the stack
+    // rewrites the user's history into something they never navigated. Restore the
+    // longest valid prefix instead, and say so.
+    return buildList {
+        for (index in screens.indices) {
+            val screen = screens[index] as? TrapezeScreen
+            if (screen == null) {
+                val dropped = screens.size - index
+                Log.w(
+                    "TrapezeBackStack",
+                    "Could not restore backstack entry at index $index. Truncating the " +
+                        "restored backstack here; $dropped " +
+                        "${if (dropped == 1) "entry was" else "entries were"} dropped.",
+                )
+                return@buildList
+            }
+            add(TrapezeBackStackEntry(screen, ids[index]))
+        }
+    }
+}
+
+private fun restoreResults(
+    resultsBundle: Bundle,
+    entries: List<TrapezeBackStackEntry>,
+): Map<String, Map<String, TrapezeNavigationResult>> {
+    val liveIds = entries.mapTo(mutableSetOf()) { it.id }
+    val restored = mutableMapOf<String, Map<String, TrapezeNavigationResult>>()
+    for (entryId in resultsBundle.keySet()) {
+        // Results addressed to an entry that did not survive restore have nowhere to go.
+        val entryBundle = if (entryId in liveIds) resultsBundle.getBundle(entryId) else null
+        if (entryBundle != null) {
+            val forEntry = buildMap {
+                for (key in entryBundle.keySet()) {
+                    val result = entryBundle.parcelable(key)
+                    if (result is TrapezeNavigationResult) put(key, result)
+                }
+            }
+            if (forEntry.isNotEmpty()) restored[entryId] = forEntry
+        }
+    }
+    return restored
+}
 
 @Suppress("DEPRECATION")
 private fun Bundle.parcelableArrayList(key: String): ArrayList<Parcelable>? =
@@ -112,16 +126,14 @@ private fun Bundle.parcelableArrayList(key: String): ArrayList<Parcelable>? =
     }
 
 @Suppress("DEPRECATION")
-private fun Bundle.parcelable(key: String): Parcelable? =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        getParcelable(key, Parcelable::class.java)
-    } else {
-        getParcelable(key)
-    }
+private fun Bundle.parcelable(key: String): Parcelable? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    getParcelable(key, Parcelable::class.java)
+} else {
+    getParcelable(key)
+}
 
 @Composable
-public actual fun rememberSaveableBackStack(root: TrapezeScreen): TrapezeBackStack {
-    return rememberSaveable(root, saver = TrapezeBackStack.saver()) {
+public actual fun rememberSaveableBackStack(root: TrapezeScreen): TrapezeBackStack =
+    rememberSaveable(root, saver = TrapezeBackStack.saver()) {
         TrapezeBackStack(root)
     }
-}

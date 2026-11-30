@@ -28,9 +28,7 @@ import dev.zacsweers.metro.Inject
  * Default implementation of [AppInterop] that shows Toast messages.
  */
 @ContributesBinding(AppScope::class)
-class AppInteropImpl(
-    private val context: Context
-) : AppInterop {
+class AppInteropImpl(private val context: Context) : AppInterop {
     override fun send(event: AppInteropEvent) {
         Toast.makeText(context, "App Interop: $event", Toast.LENGTH_SHORT).show()
     }

@@ -21,18 +21,20 @@ import com.jkjamies.trapeze.TrapezeEvent
 import com.jkjamies.trapeze.TrapezeMessage
 import com.jkjamies.trapeze.TrapezeScreen
 import com.jkjamies.trapeze.TrapezeState
-import kotlin.uuid.Uuid
 import kotlinx.parcelize.Parcelize
+import kotlin.uuid.Uuid
 
 @Parcelize
-data class SummaryScreen(val finalCount: Int) : TrapezeScreen, Parcelable
+data class SummaryScreen(val finalCount: Int) :
+    TrapezeScreen,
+    Parcelable
 
 data class SummaryState(
     val finalCount: Int,
     val lastSavedValue: Int?,
     val saveInProgress: Boolean,
     val trapezeMessage: TrapezeMessage? = null,
-    val eventSink: (SummaryEvent) -> Unit
+    val eventSink: (SummaryEvent) -> Unit,
 ) : TrapezeState
 
 sealed interface SummaryEvent : TrapezeEvent {

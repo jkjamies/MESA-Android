@@ -21,14 +21,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import com.jkjamies.trapeze.TrapezeMessage
-import com.jkjamies.trapeze.TrapezeMessageManager
-import com.jkjamies.trapeze.TrapezeNavigator
-import com.jkjamies.trapeze.TrapezeStateHolder
 import com.jkjamies.mesa.features.summary.api.ObserveLastSavedValue
 import com.jkjamies.mesa.features.summary.api.SaveSummaryValue
 import com.jkjamies.strata.getOrDefault
 import com.jkjamies.strata.strataLaunch
+import com.jkjamies.trapeze.TrapezeMessage
+import com.jkjamies.trapeze.TrapezeMessageManager
+import com.jkjamies.trapeze.TrapezeNavigator
+import com.jkjamies.trapeze.TrapezeStateHolder
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -43,7 +43,7 @@ class SummaryStateHolder constructor(
     @Assisted private val finalCount: Int,
     @Assisted private val navigator: TrapezeNavigator,
     private val saveSummaryValue: Lazy<SaveSummaryValue>,
-    private val observeLastSavedValue: Lazy<ObserveLastSavedValue>
+    private val observeLastSavedValue: Lazy<ObserveLastSavedValue>,
 ) : TrapezeStateHolder<SummaryScreen, SummaryState, SummaryEvent>() {
 
     @AssistedFactory
@@ -65,9 +65,11 @@ class SummaryStateHolder constructor(
         val eventSink = wrapEventSink<SummaryEvent> { event ->
             when (event) {
                 SummaryEvent.Back -> navigator.pop()
+
                 SummaryEvent.PrintValue -> {
-                    println("Value: ${finalCount}")
+                    println("Value: $finalCount")
                 }
+
                 SummaryEvent.SaveValue -> {
                     strataLaunch {
                         val result = saveSummaryValue.value.invoke(finalCount)
@@ -80,11 +82,12 @@ class SummaryStateHolder constructor(
                             onSuccess = { TrapezeMessage("Saved $savedCount successfully!") },
                             onFailure = { error ->
                                 TrapezeMessage("Couldn't save the value.", cause = error)
-                            }
+                            },
                         )
                         messageManager.emitMessage(message)
                     }
                 }
+
                 is SummaryEvent.ClearMessage -> {
                     messageManager.clearMessage(event.id)
                 }
@@ -96,7 +99,7 @@ class SummaryStateHolder constructor(
             lastSavedValue = lastSavedValue,
             saveInProgress = saveSummaryLoading,
             trapezeMessage = trapezeMessage,
-            eventSink = eventSink
+            eventSink = eventSink,
         )
     }
 }

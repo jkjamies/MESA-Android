@@ -21,9 +21,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 
 @ContributesBinding(AppScope::class)
-class SaveSummaryValueImpl(
-    private val repository: SummaryRepository
-) : SaveSummaryValue() {
+class SaveSummaryValueImpl(private val repository: SummaryRepository) : SaveSummaryValue() {
     override suspend fun doWork(params: Int) {
         repository.saveValue(params)
     }

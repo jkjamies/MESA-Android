@@ -56,7 +56,7 @@ import com.jkjamies.trapeze.TrapezeNavigationResult
 public fun rememberNavigationResult(
     key: String,
     backStack: TrapezeBackStack = LocalTrapezeBackStack.current,
-    entry: TrapezeBackStackEntry = LocalTrapezeBackStackEntry.current
+    entry: TrapezeBackStackEntry = LocalTrapezeBackStackEntry.current,
 ): TrapezeNavigationResult? {
     var result by remember(backStack, entry, key) { mutableStateOf<TrapezeNavigationResult?>(null) }
     NavigationResultEffect(key, backStack, entry) { result = it }
@@ -85,7 +85,7 @@ public fun NavigationResultEffect(
     key: String,
     backStack: TrapezeBackStack = LocalTrapezeBackStack.current,
     entry: TrapezeBackStackEntry = LocalTrapezeBackStackEntry.current,
-    onResult: (TrapezeNavigationResult) -> Unit
+    onResult: (TrapezeNavigationResult) -> Unit,
 ) {
     val currentOnResult by rememberUpdatedState(onResult)
     // Consumption is a snapshot write, so it must happen in an effect rather than in

@@ -22,8 +22,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import dev.zacsweers.metro.AppScope
 import com.jkjamies.mesa.features.summary.domain.SummaryRepository
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,11 +31,7 @@ import kotlinx.coroutines.flow.map
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "summary_settings")
 
 @ContributesBinding(AppScope::class)
-class SummaryRepositoryImpl(
-    private val context: Context
-) : SummaryRepository {
-
-    private val LAST_VALUE_KEY = intPreferencesKey("last_saved_value")
+class SummaryRepositoryImpl(private val context: Context) : SummaryRepository {
 
     override suspend fun saveValue(value: Int) {
         context.dataStore.edit { preferences ->
@@ -43,10 +39,12 @@ class SummaryRepositoryImpl(
         }
     }
 
-    override fun observeLastValue(): Flow<Int?> {
-        return context.dataStore.data
-            .map { preferences ->
-                preferences[LAST_VALUE_KEY]
-            }
+    override fun observeLastValue(): Flow<Int?> = context.dataStore.data
+        .map { preferences ->
+            preferences[LAST_VALUE_KEY]
+        }
+
+    private companion object {
+        val LAST_VALUE_KEY = intPreferencesKey("last_saved_value")
     }
 }

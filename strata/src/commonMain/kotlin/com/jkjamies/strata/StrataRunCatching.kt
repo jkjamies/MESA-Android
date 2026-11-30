@@ -26,14 +26,13 @@ import kotlin.coroutines.cancellation.CancellationException
  * - If execution throws a [StrataException], it is captured as [StrataResult.Failure].
  * - If execution throws any other [Throwable], it is wrapped in [StrataExecutionException] and captured as [StrataResult.Failure].
  */
-public inline fun <R> strataRunCatching(block: () -> R): StrataResult<R> {
-    return try {
-        StrataResult.Success(block())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: StrataException) {
-        StrataResult.Failure(e)
-    } catch (e: Throwable) {
-        StrataResult.Failure(StrataExecutionException(e))
-    }
+@Suppress("TooGenericExceptionCaught")
+public inline fun <R> strataRunCatching(block: () -> R): StrataResult<R> = try {
+    StrataResult.Success(block())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: StrataException) {
+    StrataResult.Failure(e)
+} catch (e: Throwable) {
+    StrataResult.Failure(StrataExecutionException(e))
 }

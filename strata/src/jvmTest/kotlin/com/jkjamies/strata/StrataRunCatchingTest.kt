@@ -22,51 +22,52 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlin.coroutines.cancellation.CancellationException
 
-class StrataRunCatchingTest : BehaviorSpec({
+class StrataRunCatchingTest :
+    BehaviorSpec({
 
-    Given("a block that succeeds") {
-        When("strataRunCatching is called") {
-            val result = strataRunCatching { "value" }
+        Given("a block that succeeds") {
+            When("strataRunCatching is called") {
+                val result = strataRunCatching { "value" }
 
-            Then("it returns Success with the value") {
-                result.shouldBeInstanceOf<StrataResult.Success<String>>()
-                result.data shouldBe "value"
-            }
-        }
-    }
-
-    Given("a block that throws a StrataException") {
-        val exception = object : StrataException("domain error") {}
-
-        When("strataRunCatching is called") {
-            val result = strataRunCatching { throw exception }
-
-            Then("it returns Failure with the original exception") {
-                result.shouldBeInstanceOf<StrataResult.Failure>()
-                result.error shouldBe exception
-            }
-        }
-    }
-
-    Given("a block that throws an unknown Throwable") {
-        When("strataRunCatching is called") {
-            val result = strataRunCatching { throw RuntimeException("unexpected") }
-
-            Then("it returns Failure wrapped in StrataExecutionException") {
-                result.shouldBeInstanceOf<StrataResult.Failure>()
-                result.error.shouldBeInstanceOf<StrataExecutionException>()
-                result.error.message shouldBe "unexpected"
-            }
-        }
-    }
-
-    Given("a block that throws CancellationException") {
-        When("strataRunCatching is called") {
-            Then("it rethrows the CancellationException") {
-                shouldThrow<CancellationException> {
-                    strataRunCatching { throw CancellationException("cancelled") }
+                Then("it returns Success with the value") {
+                    result.shouldBeInstanceOf<StrataResult.Success<String>>()
+                    result.data shouldBe "value"
                 }
             }
         }
-    }
-})
+
+        Given("a block that throws a StrataException") {
+            val exception = object : StrataException("domain error") {}
+
+            When("strataRunCatching is called") {
+                val result = strataRunCatching { throw exception }
+
+                Then("it returns Failure with the original exception") {
+                    result.shouldBeInstanceOf<StrataResult.Failure>()
+                    result.error shouldBe exception
+                }
+            }
+        }
+
+        Given("a block that throws an unknown Throwable") {
+            When("strataRunCatching is called") {
+                val result = strataRunCatching { throw RuntimeException("unexpected") }
+
+                Then("it returns Failure wrapped in StrataExecutionException") {
+                    result.shouldBeInstanceOf<StrataResult.Failure>()
+                    result.error.shouldBeInstanceOf<StrataExecutionException>()
+                    result.error.message shouldBe "unexpected"
+                }
+            }
+        }
+
+        Given("a block that throws CancellationException") {
+            When("strataRunCatching is called") {
+                Then("it rethrows the CancellationException") {
+                    shouldThrow<CancellationException> {
+                        strataRunCatching { throw CancellationException("cancelled") }
+                    }
+                }
+            }
+        }
+    })

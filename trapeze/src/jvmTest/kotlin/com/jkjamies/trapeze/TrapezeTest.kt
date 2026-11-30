@@ -29,82 +29,81 @@ private data class ScreenB(val id: Int = 0) : TrapezeScreen
 
 private class FakeStateHolder : TrapezeStateHolder<TrapezeScreen, TrapezeState, TrapezeEvent>() {
     @Composable
-    override fun produceState(): TrapezeState {
-        return object : TrapezeState {}
-    }
+    override fun produceState(): TrapezeState = object : TrapezeState {}
 }
 
 private val FakeUi: TrapezeUi<TrapezeState> = @Composable { _: Modifier, _: TrapezeState -> }
 
-class TrapezeTest : BehaviorSpec({
+class TrapezeTest :
+    BehaviorSpec({
 
-    Given("a Trapeze built with factories for ScreenA") {
-        val trapeze = Trapeze.Builder()
-            .addStateHolderFactory { screen, _ ->
-                if (screen is ScreenA) FakeStateHolder() else null
-            }
-            .addUiFactory { screen ->
-                if (screen is ScreenA) FakeUi else null
-            }
-            .build()
+        Given("a Trapeze built with factories for ScreenA") {
+            val trapeze = Trapeze.Builder()
+                .addStateHolderFactory { screen, _ ->
+                    if (screen is ScreenA) FakeStateHolder() else null
+                }
+                .addUiFactory { screen ->
+                    if (screen is ScreenA) FakeUi else null
+                }
+                .build()
 
-        When("stateHolder is resolved for ScreenA") {
-            Then("it returns the registered state holder") {
-                trapeze.stateHolder(ScreenA(), null).shouldNotBeNull()
+            When("stateHolder is resolved for ScreenA") {
+                Then("it returns the registered state holder") {
+                    trapeze.stateHolder(ScreenA(), null).shouldNotBeNull()
+                }
+            }
+
+            When("stateHolder is resolved for ScreenB") {
+                Then("it returns null") {
+                    trapeze.stateHolder(ScreenB(), null).shouldBeNull()
+                }
+            }
+
+            When("ui is resolved for ScreenA") {
+                Then("it returns the registered UI") {
+                    trapeze.ui(ScreenA()).shouldNotBeNull()
+                }
+            }
+
+            When("ui is resolved for ScreenB") {
+                Then("it returns null") {
+                    trapeze.ui(ScreenB()).shouldBeNull()
+                }
             }
         }
 
-        When("stateHolder is resolved for ScreenB") {
-            Then("it returns null") {
-                trapeze.stateHolder(ScreenB(), null).shouldBeNull()
+        Given("a Trapeze with multiple factories") {
+            val firstHolder = FakeStateHolder()
+            val secondHolder = FakeStateHolder()
+            val trapeze = Trapeze.Builder()
+                .addStateHolderFactory { screen, _ ->
+                    if (screen is ScreenA) firstHolder else null
+                }
+                .addStateHolderFactory { screen, _ ->
+                    if (screen is ScreenA) secondHolder else null
+                }
+                .build()
+
+            When("both factories match the same screen") {
+                Then("the first registered factory wins") {
+                    trapeze.stateHolder(ScreenA(), null) shouldBe firstHolder
+                }
             }
         }
 
-        When("ui is resolved for ScreenA") {
-            Then("it returns the registered UI") {
-                trapeze.ui(ScreenA()).shouldNotBeNull()
+        Given("a Trapeze with no factories") {
+            val trapeze = Trapeze.Builder().build()
+
+            When("stateHolder is resolved") {
+                Then("it returns null") {
+                    trapeze.stateHolder(ScreenA(), null).shouldBeNull()
+                }
+            }
+
+            When("ui is resolved") {
+                Then("it returns null") {
+                    trapeze.ui(ScreenA()).shouldBeNull()
+                }
             }
         }
-
-        When("ui is resolved for ScreenB") {
-            Then("it returns null") {
-                trapeze.ui(ScreenB()).shouldBeNull()
-            }
-        }
-    }
-
-    Given("a Trapeze with multiple factories") {
-        val firstHolder = FakeStateHolder()
-        val secondHolder = FakeStateHolder()
-        val trapeze = Trapeze.Builder()
-            .addStateHolderFactory { screen, _ ->
-                if (screen is ScreenA) firstHolder else null
-            }
-            .addStateHolderFactory { screen, _ ->
-                if (screen is ScreenA) secondHolder else null
-            }
-            .build()
-
-        When("both factories match the same screen") {
-            Then("the first registered factory wins") {
-                trapeze.stateHolder(ScreenA(), null) shouldBe firstHolder
-            }
-        }
-    }
-
-    Given("a Trapeze with no factories") {
-        val trapeze = Trapeze.Builder().build()
-
-        When("stateHolder is resolved") {
-            Then("it returns null") {
-                trapeze.stateHolder(ScreenA(), null).shouldBeNull()
-            }
-        }
-
-        When("ui is resolved") {
-            Then("it returns null") {
-                trapeze.ui(ScreenA()).shouldBeNull()
-            }
-        }
-    }
-})
+    })

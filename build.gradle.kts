@@ -24,6 +24,38 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.jetbrains.compose) apply false
+    alias(libs.plugins.spotless)
+    alias(libs.plugins.detekt)
+}
+
+spotless {
+    kotlin {
+        target("**/*.kt")
+        targetExclude("**/build/**/*.kt", "spotless/**/*.kt")
+        ktlint().setEditorConfigPath(rootProject.file(".editorconfig"))
+        licenseHeaderFile(rootProject.file("spotless/copyright.kt"), "(package |@file:)")
+    }
+    kotlinGradle {
+        target("**/*.gradle.kts")
+        targetExclude("**/build/**/*.gradle.kts")
+        ktlint().setEditorConfigPath(rootProject.file(".editorconfig"))
+        licenseHeaderFile(
+            rootProject.file("spotless/copyright.kt"),
+            "(plugins|pluginManagement|import|rootProject|dependencyResolutionManagement|apply|// )",
+        )
+    }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    parallel = true
+    config.setFrom(files(rootProject.file("config/detekt/detekt.yml")))
+    source.setFrom(
+        fileTree(rootDir) {
+            include("**/src/**/kotlin/**/*.kt", "**/src/**/java/**/*.kt")
+            exclude("**/build/**", "**/spotless/**")
+        },
+    )
 }
 
 subprojects {

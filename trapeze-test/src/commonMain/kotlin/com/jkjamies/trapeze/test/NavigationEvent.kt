@@ -36,10 +36,7 @@ public sealed interface NavigationEvent {
     /**
      * Records a [TrapezeNavigator.popWithResult] call.
      */
-    public data class PopWithResult(
-        val key: String,
-        val result: TrapezeNavigationResult,
-    ) : NavigationEvent
+    public data class PopWithResult(val key: String, val result: TrapezeNavigationResult) : NavigationEvent
 
     /**
      * Records a [TrapezeNavigator.popToRoot] call.
