@@ -14,39 +14,22 @@
  * limitations under the License.
  */
 
-@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.compose)
-    alias(libs.plugins.kotlin.compose)
+    id("mesa.kmp.android.library")
 }
 
-group = property("publishingGroup") as String
-version = property("publishingVersion") as String
-
 kotlin {
-    jvmToolchain(17)
-
-    androidTarget {
-        publishLibraryVariants("release")
-    }
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
-    iosX64()
-    macosArm64()
-    macosX64()
-    wasmJs {
-        browser()
-    }
-
     sourceSets {
         commonMain.dependencies {
-            implementation(compose.runtime)
-            implementation(compose.ui)
-            implementation(libs.kotlinx.coroutines.core)
+            // These are `api` because they leak into Trapeze's public API surface:
+            //   - compose.runtime: `TrapezeStateHolder.produceState()` is `@Composable`.
+            //   - compose.ui: the `TrapezeUi` typealias takes a `Modifier`.
+            //   - coroutines: `wrapEventSink` exposes a `CoroutineScope` receiver.
+            // Declaring them as `implementation` would keep them off the consumer's
+            // compile classpath and make the published artifact unusable.
+            api(compose.runtime)
+            api(compose.ui)
+            api(libs.kotlinx.coroutines.core)
         }
         jvmTest.dependencies {
             implementation(libs.kotest.runner.junit5)
@@ -66,31 +49,4 @@ kotlin {
 
 android {
     namespace = "com.jkjamies.trapeze"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 27
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }
-
-tasks.named<Test>("jvmTest") {
-    useJUnitPlatform()
-}
-
-apply(from = rootProject.file("gradle/publishing.gradle.kts"))

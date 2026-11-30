@@ -15,27 +15,18 @@
  */
 
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
+    id("mesa.android.library")
     alias(libs.plugins.metro)
 }
 
 android {
     namespace = "com.jkjamies.mesa.features.summary.domain"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 28
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }
 
 dependencies {
     implementation(project(":strata"))
-    implementation(project(":features:summary:api"))
+    // `api`: the implementations here extend the abstract use cases declared in :api.
+    api(project(":features:summary:api"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.core)
 }

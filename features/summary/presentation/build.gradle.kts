@@ -15,8 +15,7 @@
  */
 
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
+    id("mesa.android.library")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.metro)
@@ -24,15 +23,9 @@ plugins {
 
 android {
     namespace = "com.jkjamies.mesa.features.summary.presentation"
-    compileSdk = 36
 
     defaultConfig {
-        minSdk = 28
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
@@ -48,10 +41,12 @@ android {
 }
 
 dependencies {
-    implementation(project(":trapeze"))
+    // `api`: the factories implement `Trapeze.StateHolderFactory` / `Trapeze.UiFactory`
+    // and the StateHolder constructor takes a `TrapezeNavigator`.
+    api(project(":trapeze"))
+    api(project(":features:summary:api"))
     implementation(project(":trapeze-navigation"))
     implementation(project(":core:presentation"))
-    api(project(":features:summary:api"))
     implementation(project(":strata"))
     implementation(libs.androidx.core.ktx)
     implementation(platform(libs.androidx.compose.bom))

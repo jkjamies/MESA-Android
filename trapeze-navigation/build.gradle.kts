@@ -14,44 +14,34 @@
  * limitations under the License.
  */
 
-@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.compose)
-    alias(libs.plugins.kotlin.compose)
+    id("mesa.kmp.android.library")
     alias(libs.plugins.kotlin.parcelize)
 }
 
-group = property("publishingGroup") as String
-version = property("publishingVersion") as String
-
 kotlin {
-    jvmToolchain(17)
-
-    androidTarget {
-        publishLibraryVariants("release")
-    }
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
-    iosX64()
-    macosArm64()
-    macosX64()
-    wasmJs { browser() }
-
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":trapeze"))
-            implementation(compose.runtime)
-            implementation(compose.ui)
+            // `api` because these types appear in this module's public API:
+            //   - :trapeze supplies `TrapezeNavigator`, `TrapezeScreen`, `TrapezeNavigationResult`.
+            //   - compose.runtime/ui back the `@Composable` entry points and `Modifier` params.
+            //   - compose.animation supplies `AnimatedContentTransitionScope` and
+            //     `ContentTransform`, which `TrapezeTransitionSpec` is written in terms of.
+            api(project(":trapeze"))
+            api(compose.runtime)
+            api(compose.ui)
+            api(compose.animation)
+        }
+        androidMain.dependencies {
+            // Supplies the BackHandler actual. Internal to this module, so `implementation`.
+            implementation(libs.androidx.activity.compose)
         }
         val androidInstrumentedTest by getting {
             dependencies {
                 implementation(libs.androidx.compose.ui.test.junit4)
                 implementation(libs.kotest.assertions.core)
                 implementation(libs.androidx.compose.ui.test.manifest)
+                implementation(libs.androidx.activity.compose)
             }
         }
     }
@@ -59,27 +49,4 @@ kotlin {
 
 android {
     namespace = "com.jkjamies.trapeze.navigation"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 27
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }
-
-apply(from = rootProject.file("gradle/publishing.gradle.kts"))

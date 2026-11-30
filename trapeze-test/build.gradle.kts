@@ -14,39 +14,19 @@
  * limitations under the License.
  */
 
-@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.compose)
-    alias(libs.plugins.kotlin.compose)
+    id("mesa.kmp.android.library")
 }
 
-group = property("publishingGroup") as String
-version = property("publishingVersion") as String
-
 kotlin {
-    jvmToolchain(17)
-
-    androidTarget {
-        publishLibraryVariants("release")
-    }
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
-    iosX64()
-    macosArm64()
-    macosX64()
-    wasmJs { browser() }
-
     sourceSets {
         commonMain.dependencies {
             api(project(":trapeze"))
             api(libs.turbine)
             api(libs.kotlinx.coroutines.test)
             implementation(libs.molecule.runtime)
-            implementation(compose.runtime)
+            // `api` because `TrapezeStateHolder.test { }` drives a `@Composable` produceState.
+            api(compose.runtime)
         }
         jvmTest.dependencies {
             implementation(libs.kotest.runner.junit5)
@@ -57,28 +37,4 @@ kotlin {
 
 android {
     namespace = "com.jkjamies.trapeze.test"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 27
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }
-
-tasks.named<Test>("jvmTest") { useJUnitPlatform() }
-
-apply(from = rootProject.file("gradle/publishing.gradle.kts"))

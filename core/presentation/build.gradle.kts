@@ -15,29 +15,21 @@
  */
 
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
+    id("mesa.android.library")
     alias(libs.plugins.kotlin.compose)
 }
 
 android {
     namespace = "com.jkjamies.mesa.core.presentation"
-    compileSdk = 36
 
-    defaultConfig {
-        minSdk = 27
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
     buildFeatures {
         compose = true
     }
 }
 
 dependencies {
-    implementation(project(":trapeze"))
+    // `api`: `AppInterop` extends `TrapezeInterop` in this module's public API.
+    api(project(":trapeze"))
     implementation(libs.androidx.core.ktx)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

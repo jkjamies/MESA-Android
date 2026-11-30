@@ -14,33 +14,21 @@
  * limitations under the License.
  */
 
-@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
+    id("mesa.kmp.library")
 }
 
-group = property("publishingGroup") as String
-version = property("publishingVersion") as String
-
 kotlin {
-    jvmToolchain(17)
-
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
-    iosX64()
-    macosArm64()
-    macosX64()
+    // Strata is pure Kotlin with no Compose or Android dependency, so it reaches two targets
+    // the Compose-backed modules cannot.
     linuxX64()
     mingwX64()
-    wasmJs {
-        browser()
-    }
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.kotlinx.coroutines.core)
+            // `api` because `Flow`, `Job` and `Deferred` appear in Strata's public API
+            // (`StrataSubjectInteractor.flow`, `StrataInteractor.inProgress`, `strataLaunch`).
+            api(libs.kotlinx.coroutines.core)
         }
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
@@ -51,9 +39,3 @@ kotlin {
         }
     }
 }
-
-tasks.named<Test>("jvmTest") {
-    useJUnitPlatform()
-}
-
-apply(from = rootProject.file("gradle/publishing.gradle.kts"))
