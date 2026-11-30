@@ -6,7 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- Release entries will be automatically prepended below this line -->
 
-## [0.3.0]
+## [Unreleased]
+
+### Changed
+- **AGP 9 native KMP & built-in Kotlin migration.** Migrated `mesa.kmp.android.library` from the
+  deprecated `com.android.library` + `androidTarget` setup to `com.android.kotlin.multiplatform.library`
+  (`androidDeviceTest` source sets), dropped `org.jetbrains.kotlin.android` in favor of AGP 9
+  built-in Kotlin, removed `android.builtInKotlin=false` and `android.newDsl=false` from
+  `gradle.properties`, and updated CI to run `./gradlew connectedAndroidTest`.
+
+## [0.3.0] - 2026-11-30
 
 > Alongside the entries below, this release carries work that landed on `main`
 > earlier and was not written up at the time:

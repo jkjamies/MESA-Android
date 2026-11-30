@@ -16,57 +16,47 @@
 
 package com.jkjamies.buildlogic
 
-import com.android.build.api.dsl.LibraryExtension
-import org.gradle.api.JavaVersion
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.plugins.ExtensionAware
 import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
  * A published multiplatform MESA library that also ships an Android artifact and uses Compose.
  *
- * Adds the Android target and the Compose plugins on top of [KmpLibraryConventionPlugin]. The
- * applying module still supplies its own `android { namespace = … }`, which is the one value
- * that cannot be shared.
+ * Adds the AGP 9 Kotlin Multiplatform Android library target (`com.android.kotlin.multiplatform.library`)
+ * and the Compose plugins on top of [KmpLibraryConventionPlugin]. The applying module still supplies
+ * its own `namespace` under `kotlin { android { … } }`, which is the one value that cannot be shared.
  */
 class KmpAndroidLibraryConventionPlugin : Plugin<Project> {
 
     override fun apply(target: Project): Unit = with(target) {
-        // Same order as the plugins blocks these conventions replace: Kotlin Multiplatform
-        // first, then AGP, then Compose.
         pluginManager.apply(KmpLibraryConventionPlugin::class.java)
-        pluginManager.apply("com.android.library")
+        pluginManager.apply("com.android.kotlin.multiplatform.library")
         pluginManager.apply("org.jetbrains.compose")
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
 
         extensions.configure<KotlinMultiplatformExtension> {
-            androidTarget {
-                publishLibraryVariants("release")
-            }
-        }
-
-        extensions.configure<LibraryExtension> {
-            compileSdk = COMPILE_SDK
-
-            defaultConfig {
+            (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
+                compileSdk = COMPILE_SDK
                 // Deliberately lower than the sample app's. A library's floor is a constraint it
                 // imposes on every consumer, so it moves only when something requires it to.
                 minSdk = MIN_SDK
-                testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-                consumerProguardFiles("consumer-rules.pro")
-            }
 
-            compileOptions {
-                sourceCompatibility = JavaVersion.VERSION_17
-                targetCompatibility = JavaVersion.VERSION_17
+                withDeviceTestBuilder {
+                    sourceSetTreeName = "test"
+                }.configure {
+                    instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+                }
+
+                optimization {
+                    consumerKeepRules.publish = true
+                    consumerKeepRules.file(project.file("consumer-rules.pro"))
+                }
             }
         }
-
-        // Note the `buildTypes { release { proguardFiles(…) } }` block these modules used to
-        // carry is gone rather than moved. A library is not minified by AGP — `isMinifyEnabled`
-        // was `false`, and R8 runs in the consuming application — so those files were never
-        // read. `consumerProguardFiles` above is the one that actually ships.
     }
 
     private companion object {

@@ -19,6 +19,10 @@ plugins {
 }
 
 kotlin {
+    android {
+        namespace = "com.jkjamies.trapeze"
+    }
+
     sourceSets {
         commonMain.dependencies {
             // These are `api` because they leak into Trapeze's public API surface:
@@ -37,7 +41,7 @@ kotlin {
             implementation(libs.turbine)
             implementation(libs.kotlinx.coroutines.test)
         }
-        val androidInstrumentedTest by getting {
+        getByName("androidDeviceTest") {
             dependencies {
                 implementation(libs.androidx.compose.ui.test.junit4)
                 implementation(libs.kotest.assertions.core)
@@ -45,8 +49,4 @@ kotlin {
             }
         }
     }
-}
-
-android {
-    namespace = "com.jkjamies.trapeze"
 }

@@ -19,6 +19,10 @@ plugins {
 }
 
 kotlin {
+    android {
+        namespace = "com.jkjamies.trapeze.test"
+    }
+
     sourceSets {
         commonMain.dependencies {
             api(project(":trapeze"))
@@ -33,8 +37,4 @@ kotlin {
             implementation(libs.kotest.assertions.core)
         }
     }
-}
-
-android {
-    namespace = "com.jkjamies.trapeze.test"
 }
