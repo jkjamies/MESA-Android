@@ -107,11 +107,15 @@ jobs:
       - name: Check published API surface
         run: ./gradlew checkKotlinAbi
 
+      - name: Check static analysis
+        run: ./gradlew detekt
+
       - name: Check and Publish Trapeze
         run: |
+          set -euo pipefail
           VERSION=$(grep 'publishingVersion' trapeze/gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
             "https://maven.pkg.github.com/jkjamies/MESA-Android/com/jkjamies/trapeze/$VERSION/trapeze-$VERSION.pom")
           if [ "$STATUS" = "200" ]; then
             echo "::notice::trapeze:$VERSION already published, skipping"
@@ -125,9 +129,10 @@ jobs:
 
       - name: Check and Publish Trapeze Navigation
         run: |
+          set -euo pipefail
           VERSION=$(grep 'publishingVersion' trapeze-navigation/gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
             "https://maven.pkg.github.com/jkjamies/MESA-Android/com/jkjamies/trapeze-navigation/$VERSION/trapeze-navigation-$VERSION.pom")
           if [ "$STATUS" = "200" ]; then
             echo "::notice::trapeze-navigation:$VERSION already published, skipping"
@@ -141,9 +146,10 @@ jobs:
 
       - name: Check and Publish Strata
         run: |
+          set -euo pipefail
           VERSION=$(grep 'publishingVersion' strata/gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
             "https://maven.pkg.github.com/jkjamies/MESA-Android/com/jkjamies/strata/$VERSION/strata-$VERSION.pom")
           if [ "$STATUS" = "200" ]; then
             echo "::notice::strata:$VERSION already published, skipping"
@@ -157,9 +163,10 @@ jobs:
 
       - name: Check and Publish Trapeze Test
         run: |
+          set -euo pipefail
           VERSION=$(grep 'publishingVersion' trapeze-test/gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
             "https://maven.pkg.github.com/jkjamies/MESA-Android/com/jkjamies/trapeze-test/$VERSION/trapeze-test-$VERSION.pom")
           if [ "$STATUS" = "200" ]; then
             echo "::notice::trapeze-test:$VERSION already published, skipping"
@@ -173,9 +180,10 @@ jobs:
 
       - name: Check and Publish MESA BOM
         run: |
+          set -euo pipefail
           VERSION=$(grep 'publishingVersion' mesa-bom/gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
             "https://maven.pkg.github.com/jkjamies/MESA-Android/com/jkjamies/mesa-bom/$VERSION/mesa-bom-$VERSION.pom")
           if [ "$STATUS" = "200" ]; then
             echo "::notice::mesa-bom:$VERSION already published, skipping"

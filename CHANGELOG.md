@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <!-- Release entries will be automatically prepended below this line -->
 
-## [Unreleased]
+## [0.3.0]
 
-> Targets 0.3.0. Alongside the entries below, this release carries work that landed on `main`
+> Alongside the entries below, this release carries work that landed on `main`
 > earlier and was not written up at the time:
 >
 > - **Kotlin Multiplatform migration** (#30) — `trapeze`, `trapeze-navigation`, `strata` and
