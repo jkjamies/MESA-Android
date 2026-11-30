@@ -42,7 +42,8 @@ Read the diff output AND the full content of every changed file. Security issues
 - [ ] No sensitive data written to external storage without encryption
 - [ ] No sensitive data in `Parcelable`/`Serializable` objects passed via `Intent` extras without validation
 - [ ] Database queries use parameterized statements (no string concatenation in Room `@RawQuery` or `SimpleSQLiteQuery`)
-- [ ] No sensitive data in `rememberSaveable` state that persists across process death
+- [ ] No sensitive data in `rememberSaveable` state that persists across process death (including `TrapezeScreen` and `TrapezeNavigationResult` `Parcelable` payloads)
+- [ ] Sensitive local stores (DataStore/DB) excluded in `data_extraction_rules.xml` and `backup_rules.xml` when `android:allowBackup="true"`
 
 ---
 
@@ -91,6 +92,7 @@ Read the diff output AND the full content of every changed file. Security issues
 - [ ] No sensitive data in log statements (`Log.d`, `Log.e`, `Timber`, etc.)
 - [ ] No stack traces or internal error details exposed to the UI in production
 - [ ] Error messages do not leak implementation details (class names, SQL structure, file paths)
+- [ ] `TrapezeMessage(message, cause)` uses explicit user-facing copy for `message` (never `throwable.message` or `"$t"`); pass the originating exception only via `cause`, which is never rendered
 - [ ] `ProGuard`/`R8` rules do not expose sensitive class or method names
 
 ---

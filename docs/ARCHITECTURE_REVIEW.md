@@ -493,15 +493,14 @@ Ranked by how likely a real app is to need them:
 
 1. ~~Retained scope / config-change survival~~ — done, on Compose's `retain` (§2.6).
 2. ~~System back~~ — done (§1.2). Predictive back is still open and belongs with transitions.
-3. **Screen transition animations.** `NavigableTrapezeContent` swaps content with no
-   `AnimatedContent` and no hook to supply one. Every navigation is a hard cut.
+3. ~~Screen transition animations~~ — **landed** (`AnimatedContent` in `NavigableTrapezeContent` with `TrapezeTransitions.SlideHorizontally`, `.Fade`, `.None`, and derived `TrapezeNavigationDirection`; predictive back remains open).
 4. **Nested navigation / multiple backstacks** — bottom-nav tabs with independent history
    are not expressible.
 5. **Overlays as first-class destinations** — dialogs, bottom sheets, and full-screen
    overlays currently have to be modelled as state inside a screen.
 6. **Deep links / URL routing** — no mapping from a URI to a `TrapezeScreen`.
-7. **A multiplatform sample.** Six targets are published; only an Android app exists. iOS,
-   desktop, and wasm support is effectively untested end-to-end.
+7. **A multiplatform sample.** Six targets are published; only an Android app exists.
+   Desktop and wasm support is effectively untested end-to-end.
 8. **A StateHolder lifecycle hook** — there is no `onDispose`/`onCleared` equivalent for
    releasing non-Compose resources.
 
@@ -539,7 +538,7 @@ Once CI was green, both were attempted. One landed; one hit a real blocker and w
 | # | Scope | Outcome |
 |---|---|---|
 | 1 | **`explicitApi()` + binary-compatibility validator** (§3.1, §3.2) | **Landed.** Explicit API mode on all four published modules; the ABI recorded under `{module}/api/` and checked by `checkKotlinAbi` on every build and before every publish. Bootstrapped by a temporary CI step that generated the dumps and printed them, since they have to be produced by a machine that can resolve the Android toolchain. |
-| 2 | **`build-logic` convention plugins** (§3.5, §3.6) | Landed on a stacked branch, as `Plugin<Project>` classes — the precompiled-script form proved unusable here. See below. |
+| 2 | **`build-logic` convention plugins** (§3.5, §3.6) | **Landed** (#49) as `Plugin<Project>` classes — the precompiled-script form proved unusable here. See below. |
 
 ### Why `build-logic` took two attempts
 
@@ -567,11 +566,11 @@ works and is more readable.
 
 ### Recommended order from here
 
-1. Consumer R8 rules + a minified sample (§3.4) — stacked on the convention plugins.
-2. Screen transitions and predictive back (§5.3) — the visible polish.
+1. ~~Consumer R8 rules + a minified sample (§3.4)~~ — **Landed** (#47).
+2. ~~Screen transitions (§5.3)~~ — **Landed** (#50); predictive back remains open.
 3. Maven Central (§1.4) — the thing that unblocks actual adoption; wants Dokka and signing,
    which is also where the rest of §3.6 gets cleaned up.
-5. Deep links (§5.6) — parked at the author's request.
+4. Deep links (§5.6) — parked at the author's request.
 
 ---
 

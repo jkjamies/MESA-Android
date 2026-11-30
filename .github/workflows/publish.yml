@@ -43,25 +43,32 @@ jobs:
 
       - name: Delete existing draft releases with same tag
         run: |
-          TAG="${{ steps.versions.outputs.tag }}"
-          # Find all draft releases matching this tag and delete them
-          gh release list --json tagName,isDraft --jq '.[] | select(.isDraft and .tagName == "'"$TAG"'") | .tagName' | while read -r t; do
+          # Draft releases do not create git tags, so --cleanup-tag fails with HTTP 422.
+          gh release list --json tagName,isDraft | jq -r --arg tag "$TAG" '.[] | select(.isDraft and .tagName == $tag) | .tagName' | while read -r t; do
             echo "Deleting existing draft release: $t"
-            gh release delete "$t" --yes --cleanup-tag
+            gh release delete "$t" --yes
           done
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.versions.outputs.tag }}
 
       - name: Create draft release
         run: |
-          gh release create "${{ steps.versions.outputs.tag }}" \
-            --draft \
-            --title "MESA ${{ steps.versions.outputs.tag }}" \
-            --generate-notes \
-            --notes-start-tag "$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // empty')" \
+          START_TAG="$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // empty')"
+          ARGS=(
+            "$TAG"
+            --draft
+            --title "MESA $TAG"
+            --generate-notes
             --target main
+          )
+          if [ -n "$START_TAG" ]; then
+            ARGS+=(--notes-start-tag "$START_TAG")
+          fi
+          gh release create "${ARGS[@]}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.versions.outputs.tag }}
 
   publish:
     if: github.event_name == 'release'

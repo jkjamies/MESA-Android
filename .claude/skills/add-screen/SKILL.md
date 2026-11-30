@@ -44,9 +44,9 @@ Ask the user:
 
 ## Step 4: Create Files
 
-### Screen in `api/`
+### Screen in `api/` (or `presentation/` if single-module)
 
-Place at: `features/<feature-name>/api/src/main/java/<package>/api/<ScreenName>Screen.kt`
+Place at: `features/<feature-name>/api/src/main/java/<package>/api/<ScreenName>Screen.kt` (or under `presentation/` if the feature has no `api/` module and is not navigated to by other features):
 
 ```kotlin
 @Parcelize
@@ -97,6 +97,10 @@ class <ScreenName>StateHolder @AssistedInject constructor(
 
     @Composable
     override fun produceState(): <ScreenName>State {
+        // Consume navigation results with NavigationResultEffect("key") { ... }
+        // or rememberNavigationResult("key").
+        // Emit transient errors via TrapezeMessage("User-facing copy", cause = error) —
+        // never pipe throwable.message into displayed text.
         val wrappedSink = wrapEventSink { event ->
             when (event) {
                 // handle events
@@ -119,11 +123,13 @@ class <ScreenName>StateHolder @AssistedInject constructor(
 
 Place at: `features/<feature-name>/presentation/src/main/java/<package>/presentation/<ScreenName>Ui.kt`
 
+The parameter order MUST be `(modifier: Modifier, state: <ScreenName>State)` to match `TrapezeUi<S>`:
+
 ```kotlin
 @Composable
 fun <ScreenName>Ui(
-    state: <ScreenName>State,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    state: <ScreenName>State
 ) {
     // stateless composable
 }
@@ -132,6 +138,8 @@ fun <ScreenName>Ui(
 ### Factories in `presentation/`
 
 Place at: `features/<feature-name>/presentation/src/main/java/<package>/presentation/<ScreenName>Factories.kt`
+
+> **Important:** Return `::<ScreenName>Ui` (a `@Composable` function reference), never a composable lambda — a lambda compiles to `ComposableLambdaImpl` and throws a `ClassCastException` at render time.
 
 ```kotlin
 @ContributesIntoSet(AppScope::class)

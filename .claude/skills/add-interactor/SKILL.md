@@ -69,6 +69,12 @@ Place at: `features/<feature-name>/domain/src/main/java/<package>/domain/<Intera
 class <InteractorName>Impl @Inject constructor(
     // dependencies
 ) : <InteractorName>() {
+    // Optional overrides:
+    // override val defaultTimeout: Duration = 30.seconds
+    // override val ambientLoadingDelay: Duration = 5.seconds
+    // Implement `StrataUserInitiatedParams` on `P` (or pass `userInitiated`)
+    // to distinguish immediate user-initiated loading from delayed ambient loads.
+
     override suspend fun doWork(params: P): R {
         TODO("Implement")
     }
@@ -81,17 +87,19 @@ class <InteractorName>Impl @Inject constructor(
 class <InteractorName>Impl @Inject constructor(
     // dependencies
 ) : <InteractorName>() {
+    // Optional override to suppress consecutive equal emissions (defaults to false):
+    // override val distinctValues: Boolean = true
+    // Consumers trigger with `invoke(params)`, tear down with `stop()`, and inspect `isActive`.
+
     override fun createObservable(params: P): Flow<T> {
         TODO("Implement")
     }
 }
 ```
 
-### Fake in test directories
+### Fake in unit test directory
 
-Create the Fake in both `src/test/` and `src/androidTest/` test subpackages where test files exist for the feature (they do not share code).
-
-Place in the consuming module's test directory under a `fakes/` subpackage (e.g., `<consuming-module>/src/test/java/<package>/<layer>/fakes/Fake<InteractorName>.kt`). Typically this is the `presentation` module's test source, but use whichever module actually depends on the interactor.
+Place the Fake in the consuming module's JVM unit test directory under a `fakes/` subpackage (e.g., `<consuming-module>/src/test/java/<package>/<layer>/fakes/Fake<InteractorName>.kt`). Typically this is the `presentation` module's `src/test/` source set, since StateHolder tests run on the JVM via `trapeze-test` (`src/androidTest/` is for stateless UI tests only).
 
 **StrataInteractor Fake:**
 ```kotlin

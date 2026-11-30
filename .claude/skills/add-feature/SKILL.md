@@ -55,7 +55,7 @@ features/<feature-name>/api/
 
 The `api` module defines the public contract: interfaces for use cases, the Screen type (if navigable), and any shared data types.
 
-**build.gradle.kts** — Pure Kotlin/JVM or Android library with no internal dependencies.
+**build.gradle.kts** — Apply `id("mesa.android.library")` and `alias(libs.plugins.metro)`. No internal feature dependencies; expose `:strata` via `api(project(":strata"))` if exporting abstract interactors.
 
 ### `domain/` layer
 
@@ -65,9 +65,9 @@ features/<feature-name>/domain/
   └── src/main/java/<package>/domain/
 ```
 
-The `domain` module contains business logic implementations. Depends on `api` and `data`.
+The `domain` module contains business logic implementations and repository interfaces. Depends on `api` only (never on `data` or `presentation`).
 
-**build.gradle.kts** — Depends on `:features:<feature-name>:api` and `:features:<feature-name>:data`.
+**build.gradle.kts** — Apply `id("mesa.android.library")` and `alias(libs.plugins.metro)`. Expose `api(project(":features:<feature-name>:api"))` when implementations extend abstract use cases from `:api`.
 
 ### `data/` layer
 
@@ -79,7 +79,7 @@ features/<feature-name>/data/
 
 The `data` module contains repository implementations and data sources.
 
-**build.gradle.kts** — Minimal dependencies. No dependency on `domain` or `presentation`.
+**build.gradle.kts** — Apply `id("mesa.android.library")` and `alias(libs.plugins.metro)`. Depends on `:features:<feature-name>:domain` (`implementation`). No dependency on `presentation`.
 
 ### `presentation/` layer (directory and build config only)
 
@@ -91,7 +91,7 @@ features/<feature-name>/presentation/
   └── src/main/java/<package>/presentation/
 ```
 
-**build.gradle.kts** — Depends on `:features:<feature-name>:api` and `:features:<feature-name>:domain`. Includes Compose dependencies.
+**build.gradle.kts** — Apply `id("mesa.android.library")`, `alias(libs.plugins.kotlin.compose)`, `alias(libs.plugins.kotlin.parcelize)`, and `alias(libs.plugins.metro)`. Depends on `:features:<feature-name>:api` only (never `:domain` or `:data`; implementations are bound in the app graph). Expose `api(project(":trapeze"))` and `api(project(":features:<feature-name>:api"))` for public factory/StateHolder signatures.
 
 The actual Screen, State, Event, StateHolder, UI, and Factories files are created by the `/add-screen` skill in Step 6.
 
@@ -111,11 +111,10 @@ include(":features:<feature-name>:presentation")  // if included
 
 ## Step 5: Build Configuration
 
-Each `build.gradle.kts` should follow existing module patterns in the project. Read an existing feature module's build files (e.g., `features/counter/`) to match:
-- Plugin declarations
-- Android SDK versions
-- Dependency declarations
-- Publishing configuration (if applicable)
+Shared SDK versions (`compileSdk = 36`, `minSdk = 28`, Java 17) come from the `build-logic` convention plugin `id("mesa.android.library")`. A feature module's `build.gradle.kts` declares only its `android { namespace = ... }`, Compose/Parcelize/Metro plugins as needed, and its own dependencies. Read `features/summary/` to match existing patterns:
+- Use `api(...)` for any dependency whose types appear in the module's public signatures (supertypes, constructor parameters, return types)
+- Use `implementation(...)` for internal dependencies
+- Wire `app/build.gradle.kts` to include the new `domain`, `data`, and `presentation` modules so Metro binds their `@ContributesBinding` / `@ContributesIntoSet` classes into `AppGraph`
 
 ---
 

@@ -42,6 +42,8 @@ Read each changed file and look for actual problems. Do NOT present an exhaustiv
 - Incorrect `remember` / `rememberSaveable` usage
 - Blocking calls on the main thread
 - Leaked coroutines, listeners, or streams
+- Composable lambda returned from `Trapeze.UiFactory.create` instead of a `::FooUi` function reference (causes a runtime `ClassCastException`)
+- Raw `throwable.message` piped into `TrapezeMessage` instead of explicit user-facing copy with `cause = error`
 
 If no issues are found, say so briefly.
 
@@ -52,18 +54,21 @@ If no issues are found, say so briefly.
 Verify MESA conventions are followed. Present as a concise pass/fail list — only include items relevant to the changed code:
 
 - [ ] UDF flow: UI → Event → eventSink → StateHolder → State → UI
-- [ ] Stateless UI: Composables hold no business logic
+- [ ] Stateless UI: Composables hold no business logic; signature is `(modifier: Modifier, state: S)`
 - [ ] No ViewModels: Logic in `TrapezeStateHolder`
 - [ ] Interfaces injected, not concrete implementations
 - [ ] Heavy dependencies use `Lazy<T>`
 - [ ] Event sink wrapped with `wrapEventSink()`
 - [ ] Screen instance never stored in StateHolder
-- [ ] `@AssistedInject` with factory pattern for StateHolders
+- [ ] `@AssistedInject` with factory pattern for StateHolders; `UiFactory` returns `::FooUi`
+- [ ] Transient messages use explicit user-facing copy in `TrapezeMessage(message, cause)`
 - [ ] Interactors return `StrataResult`
 - [ ] `StrataSubjectInteractor` triggered in UI/Logic layer, not `init`
-- [ ] `strataLaunch` used for coroutine work
-- [ ] Module boundaries respected (`api/` clean, `presentation/` doesn't touch `data/`)
+- [ ] `strataLaunch` used for coroutine work (no `Job` passed in `context`)
+- [ ] Module boundaries respected (`api/` clean, `domain/` → `api/`, `data/` → `domain/`, `presentation/` → `api/`)
+- [ ] Published library changes satisfy `explicitApi()` and `./gradlew checkKotlinAbi`
 - [ ] New source files have Apache 2.0 license header
+- [ ] If `AGENTS.md` changed, all four mirrors are synced (`scripts/sync-agent-docs.sh --check`)
 
 Skip items that don't apply to the changed files.
 
