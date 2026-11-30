@@ -67,7 +67,7 @@ Then update everything that quotes a version or moves with a release:
 - **`CHANGELOG.md`** — move `[Unreleased]` entries under the new version heading with today's date (`## [X.Y.Z] - YYYY-MM-DD`). Call out breaking changes clearly.
 - **`README.md` & `AGENTS.md`** — update BOM/artifact version examples, then run `scripts/sync-agent-docs.sh` so all four mirrors stay in sync.
 - **`.claude/skills/`** — if any public library API changed in this release, verify the scaffolding and review skills target the new API.
-- **Verify ABI** — run `./gradlew checkKotlinAbi` (and `./gradlew build`) to confirm published ABI dumps match the compiled artifacts.
+- **Verify release gates** — run `./gradlew build checkKotlinAbi spotlessCheck detekt` to confirm tests, published ABI dumps, formatting, and static analysis all pass.
 
 ---
 
