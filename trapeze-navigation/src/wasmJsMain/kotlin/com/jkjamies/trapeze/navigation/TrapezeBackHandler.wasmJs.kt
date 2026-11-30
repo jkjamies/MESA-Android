@@ -24,4 +24,5 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 internal actual fun TrapezeBackHandler(enabled: Boolean, onBack: () -> Unit) {
+    // No system back affordance on wasmJs; host drives the backstack.
 }

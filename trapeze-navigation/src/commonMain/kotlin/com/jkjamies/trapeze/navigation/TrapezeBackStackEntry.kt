@@ -35,10 +35,9 @@ public class TrapezeBackStackEntry internal constructor(
     /** The screen this entry renders. */
     public val screen: TrapezeScreen,
     /** Stable identity for this position in the stack, unique across the backstack's lifetime. */
-    public val id: String
+    public val id: String,
 ) {
-    override fun equals(other: Any?): Boolean =
-        this === other || (other is TrapezeBackStackEntry && id == other.id)
+    override fun equals(other: Any?): Boolean = this === other || (other is TrapezeBackStackEntry && id == other.id)
 
     override fun hashCode(): Int = id.hashCode()
 

@@ -36,7 +36,7 @@ public fun TrapezeContent(
     screen: TrapezeScreen,
     modifier: Modifier = Modifier,
     trapeze: Trapeze = LocalTrapeze.current,
-    navigator: TrapezeNavigator? = null
+    navigator: TrapezeNavigator? = null,
 ) {
     val stateHolder = remember(screen, trapeze, navigator) { trapeze.stateHolder(screen, navigator) }
     val ui = remember(screen, trapeze) { trapeze.ui(screen) }
@@ -50,7 +50,7 @@ public fun TrapezeContent(
         trapezeLogWarning(
             "TrapezeContent",
             "No $missing registered for screen: $name. Nothing will be rendered. " +
-                "Check that the feature's factories are contributed to the Trapeze registry."
+                "Check that the feature's factories are contributed to the Trapeze registry.",
         )
         return
     }
@@ -58,7 +58,7 @@ public fun TrapezeContent(
     TrapezeRenderer(
         modifier = modifier,
         stateHolder = stateHolder as TrapezeStateHolder<TrapezeScreen, TrapezeState, TrapezeEvent>,
-        ui = ui as TrapezeUi<TrapezeState>
+        ui = ui as TrapezeUi<TrapezeState>,
     )
 }
 
@@ -70,7 +70,7 @@ public fun TrapezeContent(
 internal fun <T : TrapezeScreen, S : TrapezeState, E : TrapezeEvent> TrapezeRenderer(
     modifier: Modifier,
     stateHolder: TrapezeStateHolder<T, S, E>,
-    ui: TrapezeUi<S>
+    ui: TrapezeUi<S>,
 ) {
     val state = stateHolder.produceState()
     ui(modifier, state)

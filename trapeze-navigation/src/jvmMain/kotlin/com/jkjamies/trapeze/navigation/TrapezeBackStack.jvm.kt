@@ -21,6 +21,5 @@ import androidx.compose.runtime.remember
 import com.jkjamies.trapeze.TrapezeScreen
 
 @Composable
-public actual fun rememberSaveableBackStack(root: TrapezeScreen): TrapezeBackStack {
-    return remember(root) { TrapezeBackStack(root) }
-}
+public actual fun rememberSaveableBackStack(root: TrapezeScreen): TrapezeBackStack =
+    remember(root) { TrapezeBackStack(root) }

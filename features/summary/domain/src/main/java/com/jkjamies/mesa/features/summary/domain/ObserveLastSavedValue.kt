@@ -22,10 +22,6 @@ import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.flow.Flow
 
 @ContributesBinding(AppScope::class)
-class ObserveLastSavedValueImpl(
-    private val repository: SummaryRepository
-) : ObserveLastSavedValue() {
-    override fun createObservable(params: Unit): Flow<Int?> {
-        return repository.observeLastValue()
-    }
+class ObserveLastSavedValueImpl(private val repository: SummaryRepository) : ObserveLastSavedValue() {
+    override fun createObservable(params: Unit): Flow<Int?> = repository.observeLastValue()
 }

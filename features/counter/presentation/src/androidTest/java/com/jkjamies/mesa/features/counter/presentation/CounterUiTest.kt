@@ -137,7 +137,7 @@ class CounterUiTest {
         val state = CounterState(
             count = 0,
             trapezeMessage = TrapezeMessage("Something went wrong"),
-            eventSink = {}
+            eventSink = {},
         )
 
         composeTestRule.setContent {

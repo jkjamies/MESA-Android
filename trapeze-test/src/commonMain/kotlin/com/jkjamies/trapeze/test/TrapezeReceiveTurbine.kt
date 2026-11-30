@@ -25,9 +25,7 @@ import app.cash.turbine.ReceiveTurbine
  * that are _different_ from the previously emitted item. This filters noise from redundant
  * Compose recompositions that produce identical state objects.
  */
-public class TrapezeReceiveTurbine<T>(
-    private val delegate: ReceiveTurbine<T>,
-) : ReceiveTurbine<T> by delegate {
+public class TrapezeReceiveTurbine<T>(private val delegate: ReceiveTurbine<T>) : ReceiveTurbine<T> by delegate {
 
     private var hasLastItem: Boolean = false
     private var lastItem: T? = null
@@ -56,7 +54,7 @@ public class TrapezeReceiveTurbine<T>(
         val next = delegate.awaitItem()
         if (!hasLastItem || next != lastItem) {
             throw AssertionError(
-                "Expected unchanged item but received $next. Previous was $lastItem."
+                "Expected unchanged item but received $next. Previous was $lastItem.",
             )
         }
         lastItem = next

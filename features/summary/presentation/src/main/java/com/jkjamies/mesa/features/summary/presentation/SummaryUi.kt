@@ -38,22 +38,22 @@ import androidx.compose.ui.unit.dp
 fun SummaryUi(modifier: Modifier = Modifier, state: SummaryState) {
     Box(
         modifier = modifier.fillMaxSize().padding(16.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "Summary",
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.headlineLarge,
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "Final Count: ${state.finalCount}",
-                style = MaterialTheme.typography.displayMedium
+                style = MaterialTheme.typography.displayMedium,
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "Last Saved: ${state.lastSavedValue ?: "None"}",
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
             )
             state.trapezeMessage?.let { message ->
                 Spacer(modifier = Modifier.height(16.dp))
@@ -66,7 +66,7 @@ fun SummaryUi(modifier: Modifier = Modifier, state: SummaryState) {
                         MaterialTheme.colorScheme.error
                     } else {
                         MaterialTheme.colorScheme.primary
-                    }
+                    },
                 )
                 Button(onClick = { state.eventSink(SummaryEvent.ClearMessage(message.id)) }) {
                     Text("Dismiss")
@@ -79,13 +79,13 @@ fun SummaryUi(modifier: Modifier = Modifier, state: SummaryState) {
             Spacer(modifier = Modifier.height(16.dp))
             Button(
                 onClick = { state.eventSink(SummaryEvent.SaveValue) },
-                enabled = !state.saveInProgress
+                enabled = !state.saveInProgress,
             ) {
                 if (state.saveInProgress) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         strokeWidth = 2.dp,
-                        color = LocalContentColor.current
+                        color = LocalContentColor.current,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }

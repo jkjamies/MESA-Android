@@ -99,7 +99,7 @@ public fun NavigableTrapezeContent(
                         TrapezeNavigationDirection.Backward
                     } else {
                         TrapezeNavigationDirection.Forward
-                    }
+                    },
                 )
             },
             // Entries already compare by id, but stating it keeps the animation keyed on the

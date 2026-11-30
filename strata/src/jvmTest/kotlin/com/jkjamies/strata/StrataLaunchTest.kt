@@ -25,110 +25,114 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.TestScope
 
-class StrataLaunchTest : BehaviorSpec({
+class StrataLaunchTest :
+    BehaviorSpec({
 
-    coroutineTestScope = true
+        coroutineTestScope = true
 
-    Given("an active coroutine scope") {
-        When("strataLaunch is called") {
-            Then("it runs the block successfully") {
-                coroutineScope {
+        Given("an active coroutine scope") {
+            When("strataLaunch is called") {
+                Then("it runs the block successfully") {
+                    coroutineScope {
+                        var ran = false
+                        val job = strataLaunch {
+                            ran = true
+                        }
+                        job.join()
+                        ran shouldBe true
+                    }
+                }
+            }
+        }
+
+        Given("a cancelled coroutine scope") {
+            When("strataLaunch is called") {
+                Then("it returns a cancelled job without running the block or throwing") {
+                    val scope = TestScope()
+                    scope.cancel()
                     var ran = false
-                    val job = strataLaunch {
+
+                    val job = scope.strataLaunch { ran = true }
+
+                    job.isCancelled shouldBe true
+                    ran shouldBe false
+                }
+            }
+        }
+
+        Given("a context carrying a Job") {
+            When("strataLaunch is called") {
+                Then("it rejects the context rather than detaching from the scope") {
+                    coroutineScope {
+                        shouldThrow<IllegalArgumentException> {
+                            strataLaunch(Job()) { }
+                        }
+                    }
+                }
+            }
+
+            When("strataLaunchWithResult is called") {
+                Then("it rejects the context rather than detaching from the scope") {
+                    coroutineScope {
+                        shouldThrow<IllegalArgumentException> {
+                            strataLaunchWithResult(Job()) { 1 }
+                        }
+                    }
+                }
+            }
+        }
+
+        Given("strataLaunchWithResult") {
+            When("the block succeeds") {
+                Then("it returns a Success result") {
+                    coroutineScope {
+                        val deferred = strataLaunchWithResult { 42 }
+                        val result = deferred.await()
+                        result.shouldBeInstanceOf<StrataResult.Success<Int>>()
+                        result.data shouldBe 42
+                    }
+                }
+            }
+
+            When("the block throws a StrataException") {
+                Then("it returns a Failure with the exception") {
+                    coroutineScope {
+                        val error = object : StrataException("domain error") {}
+                        val deferred = strataLaunchWithResult<Int> { throw error }
+                        val result = deferred.await()
+                        result.shouldBeInstanceOf<StrataResult.Failure>()
+                        result.error shouldBe error
+                    }
+                }
+            }
+
+            When("the block throws an unexpected exception") {
+                Then("it returns a Failure with StrataExecutionException") {
+                    coroutineScope {
+                        val deferred = strataLaunchWithResult<Int> {
+                            throw RuntimeException("unexpected")
+                        }
+                        val result = deferred.await()
+                        result.shouldBeInstanceOf<StrataResult.Failure>()
+                        result.error.shouldBeInstanceOf<StrataExecutionException>()
+                    }
+                }
+            }
+
+            When("the scope is cancelled") {
+                Then("it returns a cancelled deferred without running the block or throwing") {
+                    val scope = TestScope()
+                    scope.cancel()
+                    var ran = false
+
+                    val deferred = scope.strataLaunchWithResult {
                         ran = true
+                        1
                     }
-                    job.join()
-                    ran shouldBe true
+
+                    deferred.isCancelled shouldBe true
+                    ran shouldBe false
                 }
             }
         }
-    }
-
-    Given("a cancelled coroutine scope") {
-        When("strataLaunch is called") {
-            Then("it returns a cancelled job without running the block or throwing") {
-                val scope = TestScope()
-                scope.cancel()
-                var ran = false
-
-                val job = scope.strataLaunch { ran = true }
-
-                job.isCancelled shouldBe true
-                ran shouldBe false
-            }
-        }
-    }
-
-    Given("a context carrying a Job") {
-        When("strataLaunch is called") {
-            Then("it rejects the context rather than detaching from the scope") {
-                coroutineScope {
-                    shouldThrow<IllegalArgumentException> {
-                        strataLaunch(Job()) { }
-                    }
-                }
-            }
-        }
-
-        When("strataLaunchWithResult is called") {
-            Then("it rejects the context rather than detaching from the scope") {
-                coroutineScope {
-                    shouldThrow<IllegalArgumentException> {
-                        strataLaunchWithResult(Job()) { 1 }
-                    }
-                }
-            }
-        }
-    }
-
-    Given("strataLaunchWithResult") {
-        When("the block succeeds") {
-            Then("it returns a Success result") {
-                coroutineScope {
-                    val deferred = strataLaunchWithResult { 42 }
-                    val result = deferred.await()
-                    result.shouldBeInstanceOf<StrataResult.Success<Int>>()
-                    result.data shouldBe 42
-                }
-            }
-        }
-
-        When("the block throws a StrataException") {
-            Then("it returns a Failure with the exception") {
-                coroutineScope {
-                    val error = object : StrataException("domain error") {}
-                    val deferred = strataLaunchWithResult<Int> { throw error }
-                    val result = deferred.await()
-                    result.shouldBeInstanceOf<StrataResult.Failure>()
-                    result.error shouldBe error
-                }
-            }
-        }
-
-        When("the block throws an unexpected exception") {
-            Then("it returns a Failure with StrataExecutionException") {
-                coroutineScope {
-                    val deferred = strataLaunchWithResult<Int> {
-                        throw RuntimeException("unexpected")
-                    }
-                    val result = deferred.await()
-                    result.shouldBeInstanceOf<StrataResult.Failure>()
-                    result.error.shouldBeInstanceOf<StrataExecutionException>()
-                }
-            }
-        }
-
-        When("the scope is cancelled") {
-            Then("it returns a cancelled deferred without running the block or throwing") {
-                val scope = TestScope()
-                scope.cancel()
-                var ran = false
-
-                val deferred = scope.strataLaunchWithResult { ran = true; 1 }
-
-                deferred.isCancelled shouldBe true
-                ran shouldBe false
-            }
-        }
-    }
-})
+    })

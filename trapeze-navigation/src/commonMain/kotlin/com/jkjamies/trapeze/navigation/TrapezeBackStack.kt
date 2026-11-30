@@ -44,7 +44,7 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
      * and results belonging to an entry are discarded when that entry leaves the stack — so
      * an unconsumed result cannot outlive the screen that was meant to read it.
      */
-    private var _results by mutableStateOf<Map<String, Map<String, TrapezeNavigationResult>>>(emptyMap())
+    private var resultsByEntry by mutableStateOf<Map<String, Map<String, TrapezeNavigationResult>>>(emptyMap())
 
     /** The root (start) screen of this backstack. */
     public val root: TrapezeScreen get() = _entries.first().screen
@@ -74,8 +74,8 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
     }
 
     internal fun setResult(entryId: String, key: String, result: TrapezeNavigationResult) {
-        val forEntry = _results[entryId].orEmpty() + (key to result)
-        _results = _results + (entryId to forEntry)
+        val forEntry = resultsByEntry[entryId].orEmpty() + (key to result)
+        resultsByEntry = resultsByEntry + (entryId to forEntry)
     }
 
     /**
@@ -83,14 +83,13 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
      *
      * Safe to call from composition — unlike [consumeResult] it performs no snapshot write.
      */
-    internal fun peekResult(entryId: String, key: String): TrapezeNavigationResult? =
-        _results[entryId]?.get(key)
+    internal fun peekResult(entryId: String, key: String): TrapezeNavigationResult? = resultsByEntry[entryId]?.get(key)
 
     internal fun consumeResult(entryId: String, key: String): TrapezeNavigationResult? {
-        val forEntry = _results[entryId] ?: return null
+        val forEntry = resultsByEntry[entryId] ?: return null
         val result = forEntry[key] ?: return null
         val remaining = forEntry - key
-        _results = if (remaining.isEmpty()) _results - entryId else _results + (entryId to remaining)
+        resultsByEntry = if (remaining.isEmpty()) resultsByEntry - entryId else resultsByEntry + (entryId to remaining)
         return result
     }
 
@@ -125,8 +124,8 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
     private fun setEntries(entries: List<TrapezeBackStackEntry>) {
         val removed = _entries.mapTo(mutableSetOf()) { it.id } - entries.mapTo(mutableSetOf()) { it.id }
         _entries = entries
-        if (removed.isNotEmpty() && _results.isNotEmpty()) {
-            _results = _results - removed
+        if (removed.isNotEmpty() && resultsByEntry.isNotEmpty()) {
+            resultsByEntry = resultsByEntry - removed
         }
     }
 
@@ -135,10 +134,10 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
     }
 
     internal fun restoreResults(results: Map<String, Map<String, TrapezeNavigationResult>>) {
-        _results = results
+        resultsByEntry = results
     }
 
-    internal fun resultsSnapshot(): Map<String, Map<String, TrapezeNavigationResult>> = _results
+    internal fun resultsSnapshot(): Map<String, Map<String, TrapezeNavigationResult>> = resultsByEntry
 
     public companion object
 }

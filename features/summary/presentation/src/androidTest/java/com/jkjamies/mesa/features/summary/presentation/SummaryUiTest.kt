@@ -35,7 +35,7 @@ class SummaryUiTest {
             finalCount = 42,
             lastSavedValue = null,
             saveInProgress = false,
-            eventSink = {}
+            eventSink = {},
         )
 
         composeTestRule.setContent {
@@ -51,7 +51,7 @@ class SummaryUiTest {
             finalCount = 10,
             lastSavedValue = 7,
             saveInProgress = false,
-            eventSink = {}
+            eventSink = {},
         )
 
         composeTestRule.setContent {
@@ -68,7 +68,7 @@ class SummaryUiTest {
             finalCount = 0,
             lastSavedValue = null,
             saveInProgress = false,
-            eventSink = { event = it }
+            eventSink = { event = it },
         )
 
         composeTestRule.setContent {
@@ -86,7 +86,7 @@ class SummaryUiTest {
             finalCount = 0,
             lastSavedValue = null,
             saveInProgress = false,
-            eventSink = { event = it }
+            eventSink = { event = it },
         )
 
         composeTestRule.setContent {
@@ -104,7 +104,7 @@ class SummaryUiTest {
             finalCount = 0,
             lastSavedValue = null,
             saveInProgress = false,
-            eventSink = { event = it }
+            eventSink = { event = it },
         )
 
         composeTestRule.setContent {
@@ -121,7 +121,7 @@ class SummaryUiTest {
             finalCount = 7,
             lastSavedValue = null,
             saveInProgress = true,
-            eventSink = {}
+            eventSink = {},
         )
 
         composeTestRule.setContent {

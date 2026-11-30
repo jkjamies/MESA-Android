@@ -53,6 +53,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The publish workflow verifies the build before pushing artifacts to the registry.
 - A `NOTICE` file carrying the project's copyright, the conventional home for any third-party
   notices a future dependency requires.
+- **Static analysis and formatting gate.** Added Spotless (`ktlint` + `.editorconfig` + Apache 2.0
+  license header enforcement) and Detekt (`config/detekt/detekt.yml`) across all modules, enforced
+  by the `Static analysis (Spotless & Detekt)` CI job (`./gradlew spotlessCheck detekt`; run
+  `./gradlew spotlessApply` to auto-format).
 - **Explicit API mode and ABI validation on all four published modules.** Every exported
   declaration now states its visibility and names its return type, and the compiled ABI is
   recorded under `{module}/api/` and checked on every build. Previously a `public` that

@@ -90,8 +90,7 @@ public class FakeTrapezeNavigator(
     public suspend fun awaitEvent(): NavigationEvent = turbine.awaitItem()
 
     /** Awaits the next [NavigationEvent.Navigate] and returns its screen. */
-    public suspend fun awaitNavigate(): TrapezeScreen =
-        (turbine.awaitItem() as NavigationEvent.Navigate).screen
+    public suspend fun awaitNavigate(): TrapezeScreen = (turbine.awaitItem() as NavigationEvent.Navigate).screen
 
     /** Awaits the next [NavigationEvent.Pop]. */
     public suspend fun awaitPop() {
@@ -110,8 +109,7 @@ public class FakeTrapezeNavigator(
     }
 
     /** Awaits the next [NavigationEvent.PopTo] and returns the target screen. */
-    public suspend fun awaitPopTo(): TrapezeScreen =
-        (turbine.awaitItem() as NavigationEvent.PopTo).screen
+    public suspend fun awaitPopTo(): TrapezeScreen = (turbine.awaitItem() as NavigationEvent.PopTo).screen
 
     /** Asserts that no events have been emitted to the turbine. */
     public fun expectNoEvents() {

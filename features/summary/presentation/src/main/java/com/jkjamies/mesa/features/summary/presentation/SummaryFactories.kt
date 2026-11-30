@@ -23,31 +23,24 @@ import com.jkjamies.trapeze.TrapezeStateHolder
 import com.jkjamies.trapeze.TrapezeUi
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.Inject
 
 /**
  * Factory that creates [SummaryStateHolder] for [SummaryScreen].
  */
 @ContributesIntoSet(AppScope::class)
-class SummaryStateHolderFactory(
-    private val factory: SummaryStateHolder.Factory
-) : Trapeze.StateHolderFactory {
-    override fun create(
-        screen: TrapezeScreen,
-        navigator: TrapezeNavigator?
-    ): TrapezeStateHolder<*, *, *>? {
-        return if (screen is SummaryScreen && navigator != null) {
+class SummaryStateHolderFactory(private val factory: SummaryStateHolder.Factory) : Trapeze.StateHolderFactory {
+    override fun create(screen: TrapezeScreen, navigator: TrapezeNavigator?): TrapezeStateHolder<*, *, *>? =
+        if (screen is SummaryScreen && navigator != null) {
             factory.create(screen.finalCount, navigator)
-        } else null
-    }
+        } else {
+            null
+        }
 }
 
 /**
  * Factory that provides [SummaryUi] for [SummaryScreen].
  */
 @ContributesIntoSet(AppScope::class)
-class SummaryUiFactory() : Trapeze.UiFactory {
-    override fun create(screen: TrapezeScreen): TrapezeUi<*>? {
-        return if (screen is SummaryScreen) ::SummaryUi else null
-    }
+class SummaryUiFactory : Trapeze.UiFactory {
+    override fun create(screen: TrapezeScreen): TrapezeUi<*>? = if (screen is SummaryScreen) ::SummaryUi else null
 }

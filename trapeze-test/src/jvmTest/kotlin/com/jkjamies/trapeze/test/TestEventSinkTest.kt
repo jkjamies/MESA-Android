@@ -21,74 +21,75 @@ import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 
-class TestEventSinkTest : BehaviorSpec({
+class TestEventSinkTest :
+    BehaviorSpec({
 
-    Given("a TestEventSink") {
-        val sink = TestEventSink<TestEvent>()
+        Given("a TestEventSink") {
+            val sink = TestEventSink<TestEvent>()
 
-        When("no events have been sent") {
-            Then("events is empty") {
-                sink.events shouldBe emptyList()
+            When("no events have been sent") {
+                Then("events is empty") {
+                    sink.events shouldBe emptyList()
+                }
+
+                Then("last is null") {
+                    sink.last.shouldBeNull()
+                }
+
+                Then("size is 0") {
+                    sink.size shouldBe 0
+                }
             }
 
-            Then("last is null") {
-                sink.last.shouldBeNull()
+            When("an event is invoked") {
+                sink(TestEvent.Click)
+
+                Then("events contains the event") {
+                    sink.events shouldBe listOf(TestEvent.Click)
+                }
+
+                Then("last returns the event") {
+                    sink.last shouldBe TestEvent.Click
+                }
+
+                Then("size is 1") {
+                    sink.size shouldBe 1
+                }
             }
 
-            Then("size is 0") {
-                sink.size shouldBe 0
+            When("multiple events are invoked") {
+                sink(TestEvent.Submit("data"))
+
+                Then("events preserves order") {
+                    sink.events shouldBe listOf(TestEvent.Click, TestEvent.Submit("data"))
+                }
+
+                Then("last returns the most recent event") {
+                    sink.last shouldBe TestEvent.Submit("data")
+                }
+
+                Then("size reflects the total count") {
+                    sink.size shouldBe 2
+                }
+            }
+
+            When("clear is called") {
+                sink.clear()
+
+                Then("events is empty") {
+                    sink.events shouldBe emptyList()
+                }
+
+                Then("last is null") {
+                    sink.last.shouldBeNull()
+                }
+
+                Then("size is 0") {
+                    sink.size shouldBe 0
+                }
             }
         }
-
-        When("an event is invoked") {
-            sink(TestEvent.Click)
-
-            Then("events contains the event") {
-                sink.events shouldBe listOf(TestEvent.Click)
-            }
-
-            Then("last returns the event") {
-                sink.last shouldBe TestEvent.Click
-            }
-
-            Then("size is 1") {
-                sink.size shouldBe 1
-            }
-        }
-
-        When("multiple events are invoked") {
-            sink(TestEvent.Submit("data"))
-
-            Then("events preserves order") {
-                sink.events shouldBe listOf(TestEvent.Click, TestEvent.Submit("data"))
-            }
-
-            Then("last returns the most recent event") {
-                sink.last shouldBe TestEvent.Submit("data")
-            }
-
-            Then("size reflects the total count") {
-                sink.size shouldBe 2
-            }
-        }
-
-        When("clear is called") {
-            sink.clear()
-
-            Then("events is empty") {
-                sink.events shouldBe emptyList()
-            }
-
-            Then("last is null") {
-                sink.last.shouldBeNull()
-            }
-
-            Then("size is 0") {
-                sink.size shouldBe 0
-            }
-        }
-    }
-}) {
+    }) {
     companion object {
         sealed interface TestEvent : TrapezeEvent {
             data object Click : TestEvent

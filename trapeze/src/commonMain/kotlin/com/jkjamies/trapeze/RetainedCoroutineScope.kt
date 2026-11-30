@@ -77,7 +77,7 @@ private class RetainedCoroutineScopeHolder(compositionContext: CoroutineContext)
     val scope: CoroutineScope = CoroutineScope(
         compositionContext
             .minusKey(Job)
-            .minusKey(MonotonicFrameClock) + SupervisorJob()
+            .minusKey(MonotonicFrameClock) + SupervisorJob(),
     )
 
     override fun onRetained() {

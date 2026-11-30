@@ -25,10 +25,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import com.jkjamies.trapeze.Trapeze
-import com.jkjamies.trapeze.TrapezeCompositionLocals
 import com.jkjamies.mesa.counter.theme.TrapezeTheme
 import com.jkjamies.mesa.features.counter.presentation.CounterScreen
+import com.jkjamies.trapeze.Trapeze
+import com.jkjamies.trapeze.TrapezeCompositionLocals
 import com.jkjamies.trapeze.navigation.NavigableTrapezeContent
 import com.jkjamies.trapeze.navigation.rememberSaveableBackStack
 import com.jkjamies.trapeze.navigation.rememberTrapezeNavigator
@@ -54,7 +54,7 @@ class MainActivity(private val trapeze: Trapeze) : ComponentActivity() {
                         NavigableTrapezeContent(
                             navigator = navigator,
                             backStack = backStack,
-                            modifier = Modifier.padding(innerPadding)
+                            modifier = Modifier.padding(innerPadding),
                         )
                     }
                 }

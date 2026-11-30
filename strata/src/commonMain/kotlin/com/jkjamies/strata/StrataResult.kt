@@ -118,7 +118,9 @@ public fun <T> StrataResult<T>.getOrElse(transform: (StrataException) -> T): T =
  * }
  * ```
  */
-public suspend fun <T> StrataResult<T>.recover(transform: suspend (StrataException) -> StrataResult<T>): StrataResult<T> = when (this) {
+public suspend fun <T> StrataResult<T>.recover(
+    transform: suspend (StrataException) -> StrataResult<T>,
+): StrataResult<T> = when (this) {
     is StrataResult.Success -> this
     is StrataResult.Failure -> transform(error)
 }

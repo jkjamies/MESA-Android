@@ -28,56 +28,52 @@ import com.jkjamies.trapeze.TrapezeStateHolder
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 
-class TrapezeStateHolderTestExtensionTest : BehaviorSpec({
+class TrapezeStateHolderTestExtensionTest :
+    BehaviorSpec({
 
-    Given("a StateHolder under the test extension") {
+        Given("a StateHolder under the test extension") {
 
-        When("test is called") {
-            Then("the initial state is emitted via awaitItem") {
-                SimpleCounterStateHolder(7).test {
-                    awaitItem().count shouldBe 7
+            When("test is called") {
+                Then("the initial state is emitted via awaitItem") {
+                    SimpleCounterStateHolder(7).test {
+                        awaitItem().count shouldBe 7
+                    }
+                }
+            }
+
+            When("an event is sent through the eventSink") {
+                Then("the updated state is emitted") {
+                    SimpleCounterStateHolder(0).test {
+                        val initial = awaitItem()
+                        initial.count shouldBe 0
+
+                        initial.eventSink(SimpleEvent.Increment)
+                        awaitItem().count shouldBe 1
+                    }
+                }
+            }
+
+            When("multiple events are sent in sequence") {
+                Then("each distinct state change is emitted") {
+                    SimpleCounterStateHolder(10).test {
+                        val initial = awaitItem()
+                        initial.count shouldBe 10
+
+                        initial.eventSink(SimpleEvent.Increment)
+                        val after1 = awaitItem()
+                        after1.count shouldBe 11
+
+                        after1.eventSink(SimpleEvent.Decrement)
+                        awaitItem().count shouldBe 10
+                    }
                 }
             }
         }
-
-        When("an event is sent through the eventSink") {
-            Then("the updated state is emitted") {
-                SimpleCounterStateHolder(0).test {
-                    val initial = awaitItem()
-                    initial.count shouldBe 0
-
-                    initial.eventSink(SimpleEvent.Increment)
-                    awaitItem().count shouldBe 1
-                }
-            }
-        }
-
-        When("multiple events are sent in sequence") {
-            Then("each distinct state change is emitted") {
-                SimpleCounterStateHolder(10).test {
-                    val initial = awaitItem()
-                    initial.count shouldBe 10
-
-                    initial.eventSink(SimpleEvent.Increment)
-                    val after1 = awaitItem()
-                    after1.count shouldBe 11
-
-                    after1.eventSink(SimpleEvent.Decrement)
-                    awaitItem().count shouldBe 10
-                }
-            }
-        }
-    }
-
-
-}) {
+    }) {
     companion object {
         data class SimpleScreen(val initialCount: Int) : TrapezeScreen
 
-        data class SimpleState(
-            val count: Int,
-            val eventSink: (SimpleEvent) -> Unit,
-        ) : TrapezeState
+        data class SimpleState(val count: Int, val eventSink: (SimpleEvent) -> Unit) : TrapezeState
 
         sealed interface SimpleEvent : TrapezeEvent {
             data object Increment : SimpleEvent

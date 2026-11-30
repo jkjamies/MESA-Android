@@ -118,6 +118,7 @@ Present findings with checkboxes as you go:
 - [ ] No manual graph wiring that should be automated
 
 ### Published Libraries, License & Docs
+- [ ] Code passes `./gradlew spotlessCheck detekt` (run `./gradlew spotlessApply` to fix formatting)
 - [ ] Published library changes satisfy `explicitApi()` and pass `./gradlew checkKotlinAbi` (or intentionally update `{module}/api/` via `./gradlew updateKotlinAbi`)
 - [ ] All new source and build files have the Apache 2.0 license header with correct year
 - [ ] If `AGENTS.md` was edited, `scripts/sync-agent-docs.sh` was run so all four mirrors match

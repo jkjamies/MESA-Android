@@ -18,10 +18,12 @@ package com.jkjamies.mesa.counter
 
 import android.app.Application
 import dev.zacsweers.metro.createGraphFactory
-import dev.zacsweers.metrox.android.MetroApplication
 import dev.zacsweers.metrox.android.MetroAppComponentProviders
+import dev.zacsweers.metrox.android.MetroApplication
 
-class TrapezeApplication : Application(), MetroApplication {
+class TrapezeApplication :
+    Application(),
+    MetroApplication {
     private val appGraph by lazy { createGraphFactory<AppGraph.Factory>().create(this) }
     override val appComponentProviders: MetroAppComponentProviders
         get() = appGraph

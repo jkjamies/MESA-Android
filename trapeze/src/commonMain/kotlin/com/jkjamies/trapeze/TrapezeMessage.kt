@@ -46,11 +46,7 @@ import kotlin.uuid.Uuid
  * @param cause The originating failure, for logging. Never rendered by Trapeze.
  * @param id Unique identifier for this message instance.
  */
-public data class TrapezeMessage(
-    val message: String,
-    val cause: Throwable? = null,
-    val id: Uuid = Uuid.random()
-)
+public data class TrapezeMessage(val message: String, val cause: Throwable? = null, val id: Uuid = Uuid.random())
 
 /**
  * Manages a FIFO queue of [TrapezeMessage]s, exposing the head as a [Flow].

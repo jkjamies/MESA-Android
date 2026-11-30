@@ -35,7 +35,9 @@ import org.junit.Rule
 import org.junit.Test
 
 @Parcelize
-private data class BackScreen(val id: Int) : TrapezeScreen, Parcelable
+private data class BackScreen(val id: Int) :
+    TrapezeScreen,
+    Parcelable
 
 private object EmptyState : TrapezeState
 
@@ -111,7 +113,7 @@ class BackHandlingTest {
                     override fun handleOnBackPressed() {
                         hostHandledBack = true
                     }
-                }
+                },
             )
         }
 

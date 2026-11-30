@@ -52,10 +52,7 @@ public class Trapeze private constructor(builder: Builder) {
      *
      * @param navigator Optional navigator for screens that need navigation capabilities.
      */
-    internal fun stateHolder(
-        screen: TrapezeScreen,
-        navigator: TrapezeNavigator?
-    ): TrapezeStateHolder<*, *, *>? {
+    internal fun stateHolder(screen: TrapezeScreen, navigator: TrapezeNavigator?): TrapezeStateHolder<*, *, *>? {
         for (factory in stateHolderFactories) {
             factory.create(screen, navigator)?.let { return it }
         }

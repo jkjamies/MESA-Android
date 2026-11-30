@@ -39,7 +39,9 @@ import org.junit.Rule
 import org.junit.Test
 
 @Parcelize
-private data class TransitionScreen(val name: String) : TrapezeScreen, Parcelable
+private data class TransitionScreen(val name: String) :
+    TrapezeScreen,
+    Parcelable
 
 private data class NamedState(val name: String, val entryId: String) : TrapezeState
 
@@ -47,8 +49,7 @@ private class NamedHolder(private val name: String) :
     TrapezeStateHolder<TransitionScreen, NamedState, TrapezeEvent>() {
 
     @Composable
-    override fun produceState(): NamedState =
-        NamedState(name, LocalTrapezeBackStackEntry.current.id)
+    override fun produceState(): NamedState = NamedState(name, LocalTrapezeBackStackEntry.current.id)
 }
 
 /**

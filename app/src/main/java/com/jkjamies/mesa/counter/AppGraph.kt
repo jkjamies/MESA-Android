@@ -38,7 +38,9 @@ interface AppGraph : MetroAppComponentProviders {
     // Scoped: without this every injection point rebuilds the registry and re-walks the
     // factory sets.
     val trapeze: Trapeze
-        @Provides @SingleIn(AppScope::class) get() = Trapeze.Builder()
+        @Provides
+        @SingleIn(AppScope::class)
+        get() = Trapeze.Builder()
             .apply { stateHolderFactories.forEach { addStateHolderFactory(it) } }
             .apply { uiFactories.forEach { addUiFactory(it) } }
             .build()

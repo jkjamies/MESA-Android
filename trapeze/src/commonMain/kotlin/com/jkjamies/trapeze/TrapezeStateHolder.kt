@@ -40,7 +40,6 @@ public abstract class TrapezeStateHolder<T : TrapezeScreen, S : TrapezeState, E 
     public abstract fun produceState(): S
 
     @Composable
-    protected inline fun <reified EV : E> wrapEventSink(
-        crossinline block: CoroutineScope.(EV) -> Unit
-    ): (EV) -> Unit = com.jkjamies.trapeze.wrapEventSink(block)
+    protected inline fun <reified EV : E> wrapEventSink(crossinline block: CoroutineScope.(EV) -> Unit): (EV) -> Unit =
+        com.jkjamies.trapeze.wrapEventSink(block)
 }

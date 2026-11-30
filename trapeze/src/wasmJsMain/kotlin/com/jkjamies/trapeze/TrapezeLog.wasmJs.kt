@@ -16,6 +16,7 @@
 
 package com.jkjamies.trapeze
 
+@Suppress("ClassNaming", "UnusedParameter", "ktlint:standard:class-naming")
 private external object console {
     fun warn(message: String)
 }

@@ -82,7 +82,9 @@ public abstract class StrataInteractor<in P, R> {
             .flatMapLatest { activity ->
                 when (activity) {
                     Activity.Idle -> flowOf(false)
+
                     Activity.User -> flowOf(true)
+
                     Activity.Ambient -> flow {
                         delay(ambientDelay)
                         emit(true)
@@ -166,7 +168,9 @@ public abstract class StrataInteractor<in P, R> {
                 // User-initiated work wins: if the user is waiting on something, say so, even
                 // when a background refresh happens to be running alongside it.
                 userCount > 0 -> Activity.User
+
                 ambientCount > 0 -> Activity.Ambient
+
                 else -> Activity.Idle
             }
     }
@@ -185,6 +189,4 @@ public suspend operator fun <R> StrataInteractor<Unit, R>.invoke(): StrataResult
 /**
  * Convenience overload for parameterless interactors run with an explicit [timeout].
  */
-public suspend fun <R> StrataInteractor<Unit, R>.invoke(
-    timeout: Duration,
-): StrataResult<R> = invoke(Unit, timeout)
+public suspend fun <R> StrataInteractor<Unit, R>.invoke(timeout: Duration): StrataResult<R> = invoke(Unit, timeout)
