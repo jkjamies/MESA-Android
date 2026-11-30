@@ -20,6 +20,10 @@ plugins {
 }
 
 kotlin {
+    android {
+        namespace = "com.jkjamies.trapeze.navigation"
+    }
+
     sourceSets {
         commonMain.dependencies {
             // `api` because these types appear in this module's public API:
@@ -28,15 +32,15 @@ kotlin {
             //   - compose.animation supplies `AnimatedContentTransitionScope` and
             //     `ContentTransform`, which `TrapezeTransitionSpec` is written in terms of.
             api(project(":trapeze"))
-            api(compose.runtime)
-            api(compose.ui)
-            api(compose.animation)
+            api(libs.compose.multiplatform.runtime)
+            api(libs.compose.multiplatform.ui)
+            api(libs.compose.multiplatform.animation)
         }
         androidMain.dependencies {
             // Supplies the BackHandler actual. Internal to this module, so `implementation`.
             implementation(libs.androidx.activity.compose)
         }
-        val androidInstrumentedTest by getting {
+        getByName("androidDeviceTest") {
             dependencies {
                 implementation(libs.androidx.compose.ui.test.junit4)
                 implementation(libs.kotest.assertions.core)
@@ -45,8 +49,4 @@ kotlin {
             }
         }
     }
-}
-
-android {
-    namespace = "com.jkjamies.trapeze.navigation"
 }

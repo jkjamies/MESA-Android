@@ -33,7 +33,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
     override fun apply(target: Project): Unit = with(target) {
         pluginManager.apply("com.android.application")
-        pluginManager.apply("org.jetbrains.kotlin.android")
 
         extensions.configure<ApplicationExtension> {
             compileSdk = COMPILE_SDK

@@ -34,7 +34,7 @@ This file is the canonical guide for AI coding agents and contributors working i
 scripts/sync-agent-docs.sh --check
 
 # Run all Android instrumented tests (requires emulator/device)
-./gradlew connectedDebugAndroidTest
+./gradlew connectedAndroidTest
 
 # Run tests for a specific module
 ./gradlew :strata:jvmTest                                       # Strata (pure Kotlin/JVM)
@@ -589,7 +589,7 @@ state.trapezeMessage?.let { msg ->
 
 ### Test Style
 - **JVM tests** (`src/jvmTest/`): Use **Kotest BehaviorSpec** (Given/When/Then) with `coroutineTestScope = true` for virtual time control. Used by Trapeze core, Strata, and Trapeze Test modules.
-- **Android instrumented tests** (`src/androidInstrumentedTest/`): Use **JUnit4** with `createComposeRule()` and **kotest assertions** (`shouldBe`, `shouldBeInstanceOf`, etc.). Required for tests that need a real Compose runtime (TrapezeNavigation, feature modules, Trapeze core Compose tests).
+- **Android instrumented tests** (`src/androidDeviceTest/` in KMP library modules, `src/androidTest/` in sample Android modules): Use **JUnit4** with `createComposeRule()` and **kotest assertions** (`shouldBe`, `shouldBeInstanceOf`, etc.). Required for tests that need a real Compose runtime (TrapezeNavigation, feature modules, Trapeze core Compose tests).
 
 This split is necessary because `androidTest` requires JUnit4 as the test runner, while Kotest BehaviorSpec runs on JUnit Platform (JUnit5) which is only available in JVM `test/` source sets.
 
@@ -679,21 +679,16 @@ namespace, and any extra targets.
 | Convention | Applied by | Sets |
 |------------|-----------|------|
 | `mesa.kmp.library` | `:strata` | Toolchain, target set, `explicitApi()`, ABI validation, coordinates, publishing |
-| `mesa.kmp.android.library` | `:trapeze`, `:trapeze-navigation`, `:trapeze-test` | The above, plus the Android target, Compose, and `minSdk = 27` |
-| `mesa.android.library` | Sample feature and core modules | `compileSdk = 36`, `minSdk = 28`, Java 17 |
+| `mesa.kmp.android.library` | `:trapeze`, `:trapeze-navigation`, `:trapeze-test` | The above, plus `com.android.kotlin.multiplatform.library` (`minSdk = 27`, `androidDeviceTest`, consumer keep rules) and Compose |
+| `mesa.android.library` | Sample feature and core modules | `compileSdk = 36`, `minSdk = 28`, Java 17 (AGP 9 built-in Kotlin) |
 | `mesa.android.application` | `:app` | The above, plus `targetSdk = 36` |
 
 `minSdk` differs on purpose. **27 for the published libraries** — a library's floor is a
 constraint it imposes on every consumer, so it moves only when something requires it to. **28 for
 the sample**, matching the only application that consumes it. Do not "unify" them.
 
-> **These are `Plugin<Project>` classes, not precompiled `.gradle.kts` script plugins — leave
-> them that way.** Generating type-safe accessors for a precompiled script means applying its
-> `plugins { }` block to a synthetic probe project, and that probe reads neither the root
-> `gradle.properties` nor `build-logic`'s own. `android.builtInKotlin=false` is therefore not in
-> effect there, and AGP 9 rejects `org.jetbrains.kotlin.android` during accessor generation with
-> an error that names a plugin incompatibility rather than the missing property. Classes are
-> never probed. Revisit once AGP 9 stabilises KMP support and that flag can be dropped.
+> **Convention plugins are implemented as `Plugin<Project>` classes** configuring AGP and Kotlin
+> extensions through their typed APIs rather than precompiled script plugins.
 
 
 ---

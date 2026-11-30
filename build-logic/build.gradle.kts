@@ -31,20 +31,14 @@ dependencies {
     // On the classpath so the conventions below can apply these by id and configure their
     // extensions through the typed AGP and Kotlin Gradle plugin APIs.
     implementation(libs.plugins.kotlin.multiplatform.marker())
-    implementation(libs.plugins.kotlin.android.marker())
     implementation(libs.plugins.kotlin.compose.marker())
     implementation(libs.plugins.android.library.marker())
+    implementation(libs.plugins.android.kmp.library.marker())
     implementation(libs.plugins.android.application.marker())
-    implementation(libs.plugins.jetbrains.compose.marker())
 }
 
-// Deliberately `Plugin<Project>` classes rather than precompiled `.gradle.kts` script plugins.
-// Generating type-safe accessors for a precompiled script means applying its `plugins { }` block
-// to a synthetic probe project, and that probe reads neither the root `gradle.properties` nor
-// this build's own — so `android.builtInKotlin=false`, which AGP 9 needs here for
-// `com.android.library` to coexist with the Kotlin Multiplatform plugin, is not in effect and
-// AGP rejects `org.jetbrains.kotlin.android` during accessor generation. Classes are never
-// probed. The cost is configuring extensions through typed APIs instead of `android { }`.
+// `Plugin<Project>` classes configure extensions through typed AGP and Kotlin APIs without
+// requiring synthetic accessor generation.
 gradlePlugin {
     plugins {
         register("mesaKmpLibrary") {

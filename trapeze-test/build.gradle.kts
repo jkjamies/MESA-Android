@@ -19,6 +19,10 @@ plugins {
 }
 
 kotlin {
+    android {
+        namespace = "com.jkjamies.trapeze.test"
+    }
+
     sourceSets {
         commonMain.dependencies {
             api(project(":trapeze"))
@@ -26,15 +30,11 @@ kotlin {
             api(libs.kotlinx.coroutines.test)
             implementation(libs.molecule.runtime)
             // `api` because `TrapezeStateHolder.test { }` drives a `@Composable` produceState.
-            api(compose.runtime)
+            api(libs.compose.multiplatform.runtime)
         }
         jvmTest.dependencies {
             implementation(libs.kotest.runner.junit5)
             implementation(libs.kotest.assertions.core)
         }
     }
-}
-
-android {
-    namespace = "com.jkjamies.trapeze.test"
 }

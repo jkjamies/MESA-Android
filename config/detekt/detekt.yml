@@ -39,7 +39,7 @@ empty-blocks:
       - '**/test/**'
       - '**/jvmTest/**'
       - '**/androidTest/**'
-      - '**/androidInstrumentedTest/**'
+      - '**/androidDeviceTest/**'
 
 exceptions:
   TooGenericExceptionThrown:
@@ -47,12 +47,17 @@ exceptions:
       - '**/test/**'
       - '**/jvmTest/**'
       - '**/androidTest/**'
-      - '**/androidInstrumentedTest/**'
+      - '**/androidDeviceTest/**'
 
 naming:
   FunctionNaming:
     ignoreAnnotated:
       - Composable
+    excludes:
+      - '**/test/**'
+      - '**/jvmTest/**'
+      - '**/androidTest/**'
+      - '**/androidDeviceTest/**'
   TopLevelPropertyNaming:
     constantPattern: '[A-Z][_A-Za-z0-9]*'
   MatchingDeclarationName:
@@ -77,4 +82,4 @@ style:
       - '**/test/**'
       - '**/jvmTest/**'
       - '**/androidTest/**'
-      - '**/androidInstrumentedTest/**'
+      - '**/androidDeviceTest/**'

@@ -19,6 +19,10 @@ plugins {
 }
 
 kotlin {
+    android {
+        namespace = "com.jkjamies.trapeze"
+    }
+
     sourceSets {
         commonMain.dependencies {
             // These are `api` because they leak into Trapeze's public API surface:
@@ -27,8 +31,8 @@ kotlin {
             //   - coroutines: `wrapEventSink` exposes a `CoroutineScope` receiver.
             // Declaring them as `implementation` would keep them off the consumer's
             // compile classpath and make the published artifact unusable.
-            api(compose.runtime)
-            api(compose.ui)
+            api(libs.compose.multiplatform.runtime)
+            api(libs.compose.multiplatform.ui)
             api(libs.kotlinx.coroutines.core)
         }
         jvmTest.dependencies {
@@ -37,7 +41,7 @@ kotlin {
             implementation(libs.turbine)
             implementation(libs.kotlinx.coroutines.test)
         }
-        val androidInstrumentedTest by getting {
+        getByName("androidDeviceTest") {
             dependencies {
                 implementation(libs.androidx.compose.ui.test.junit4)
                 implementation(libs.kotest.assertions.core)
@@ -45,8 +49,4 @@ kotlin {
             }
         }
     }
-}
-
-android {
-    namespace = "com.jkjamies.trapeze"
 }

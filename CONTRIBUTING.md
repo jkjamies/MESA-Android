@@ -19,13 +19,13 @@ Requires JDK 17+ and the Android SDK (for Android targets and instrumented tests
 | Auto-format Kotlin and `.gradle.kts` files | `./gradlew spotlessApply` |
 | Published API / ABI compatibility check | `./gradlew checkKotlinAbi` |
 | Update recorded ABI dumps after intentional API change | `./gradlew updateKotlinAbi` |
-| Android instrumented tests (requires emulator/device) | `./gradlew connectedDebugAndroidTest` |
+| Android instrumented tests (requires emulator/device) | `./gradlew connectedAndroidTest` |
 | Strata JVM tests | `./gradlew :strata:jvmTest` |
 | Trapeze JVM tests | `./gradlew :trapeze:jvmTest` |
 | Agent docs in sync | `scripts/sync-agent-docs.sh --check` |
 
 CI runs `./gradlew spotlessCheck detekt`, `./gradlew build`, `./gradlew checkKotlinAbi`,
-`scripts/sync-agent-docs.sh --check`, and `./gradlew connectedDebugAndroidTest` on API 28 and
+`scripts/sync-agent-docs.sh --check`, and `./gradlew connectedAndroidTest` on API 28 and
 API 34 emulators.
 
 ## Architecture rules
