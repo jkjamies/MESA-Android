@@ -24,6 +24,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -31,8 +33,10 @@ import com.jkjamies.mesa.counter.theme.TrapezeTheme
 import com.jkjamies.mesa.features.counter.presentation.CounterScreen
 import com.jkjamies.trapeze.Trapeze
 import com.jkjamies.trapeze.TrapezeCompositionLocals
+import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.navigation.NavigableTrapezeContent
 import com.jkjamies.trapeze.navigation.TrapezeDeepLinkRouter
+import com.jkjamies.trapeze.navigation.TrapezeOverlayRenderer
 import com.jkjamies.trapeze.navigation.rememberSaveableBackStack
 import com.jkjamies.trapeze.navigation.rememberTrapezeNavigator
 import com.jkjamies.trapeze.navigation.toDeepLinkUrl
@@ -41,6 +45,21 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.android.ActivityKey
 import kotlinx.coroutines.flow.MutableStateFlow
+
+@OptIn(ExperimentalMaterial3Api::class)
+private val Material3OverlayRenderer = TrapezeOverlayRenderer { style, onDismissRequest, content ->
+    when (style) {
+        is TrapezePresentationStyle.Sheet -> {
+            ModalBottomSheet(onDismissRequest = onDismissRequest) {
+                content()
+            }
+        }
+
+        TrapezePresentationStyle.FullScreenCover,
+        is TrapezePresentationStyle.Dialog,
+        -> TrapezeOverlayRenderer.Default.Render(style, onDismissRequest, content)
+    }
+}
 
 @ContributesIntoMap(AppScope::class, binding<Activity>())
 @ActivityKey(MainActivity::class)
@@ -75,6 +94,7 @@ class MainActivity(private val trapeze: Trapeze, private val deepLinkRouter: Tra
                             navigator = navigator,
                             backStack = backStack,
                             modifier = Modifier.padding(innerPadding),
+                            overlayRenderer = Material3OverlayRenderer,
                         )
                     }
                 }

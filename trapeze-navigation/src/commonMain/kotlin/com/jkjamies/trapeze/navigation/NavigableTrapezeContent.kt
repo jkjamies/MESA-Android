@@ -17,16 +17,22 @@
 package com.jkjamies.trapeze.navigation
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import com.jkjamies.trapeze.LocalTrapeze
 import com.jkjamies.trapeze.Trapeze
 import com.jkjamies.trapeze.TrapezeContent
+import com.jkjamies.trapeze.TrapezeNavigationResult
 import com.jkjamies.trapeze.TrapezeNavigator
+import com.jkjamies.trapeze.TrapezePresentationStyle
+import com.jkjamies.trapeze.TrapezeScreen
 
 /**
  * Renders navigable content from a [TrapezeBackStack], resolving screens via [Trapeze].
@@ -34,9 +40,10 @@ import com.jkjamies.trapeze.TrapezeNavigator
  * This is the primary entry point for navigation with a backstack.
  * For rendering a single screen without navigation, use [TrapezeContent].
  *
- * While more than one screen is on the stack, the platform back affordance pops the backstack.
- * At the root it is left alone, so the host (an Activity, say) handles it as usual. Set
- * [handleBack] to `false` to take over back handling yourself.
+ * While more than one screen is on the stack or an overlay is presented, the platform back
+ * affordance pops the active overlay or backstack. At the root with no overlay it is left alone,
+ * so the host (an Activity, say) handles it as usual. Set [handleBack] to `false` to take over
+ * back handling yourself.
  *
  * Screens animate between one another using [transition], which is told which way the stack
  * moved. Pass [TrapezeTransitions.None] to render changes instantly.
@@ -46,6 +53,7 @@ import com.jkjamies.trapeze.TrapezeNavigator
  * @param modifier Modifier to apply to the content.
  * @param trapeze The [Trapeze] instance to resolve factories from. Defaults to [LocalTrapeze].
  * @param handleBack Whether to intercept the platform back affordance to pop the backstack.
+ * @param overlayRenderer Renders modal overlays presented via [TrapezeNavigator.present].
  * @param transition How one screen gives way to the next.
  */
 @Composable
@@ -55,6 +63,7 @@ public fun NavigableTrapezeContent(
     modifier: Modifier = Modifier,
     trapeze: Trapeze = LocalTrapeze.current,
     handleBack: Boolean = true,
+    overlayRenderer: TrapezeOverlayRenderer = TrapezeOverlayRenderer.Default,
     transition: TrapezeTransitionSpec = TrapezeTransitions.SlideHorizontally,
 ) {
     val saveableStateHolder = rememberSaveableStateHolder()
@@ -80,48 +89,148 @@ public fun NavigableTrapezeContent(
             }
     }
 
-    CompositionLocalProvider(
-        LocalTrapezeNavigator provides navigator,
-        LocalTrapezeBackStack provides backStack,
-    ) {
-        AnimatedContent(
-            targetState = currentEntry,
-            modifier = modifier,
-            transitionSpec = {
-                // Direction is *derived*, not tracked: the outgoing entry is still on the stack
-                // exactly when we moved forward onto something new, and gone exactly when we
-                // came back to something older. That holds for a single `pop` and for the
-                // several entries `popTo` and `popToRoot` remove at once, and it needs no
-                // remembered history — so nothing here mutates state during composition.
-                val movedBack = backStack.entries.none { it.id == initialState.id }
-                transition(
-                    if (movedBack) {
-                        TrapezeNavigationDirection.Backward
-                    } else {
-                        TrapezeNavigationDirection.Forward
-                    },
-                )
-            },
-            // Entries already compare by id, but stating it keeps the animation keyed on the
-            // visit rather than on anything a screen's own equality might imply.
-            contentKey = { entry -> entry.id },
-            label = "TrapezeScreen",
-        ) { entry ->
-            // Provided *inside* the animation, per rendered entry. During a transition two
-            // entries are composed at once, and the outgoing screen must keep seeing its own —
-            // `rememberNavigationResult` addresses results by entry, so handing the incoming
-            // entry to the outgoing screen would let it consume results meant for its successor.
-            CompositionLocalProvider(LocalTrapezeBackStackEntry provides entry) {
-                // Keyed on the entry id, not the screen: two visits to an equal screen are
-                // distinct positions in the stack and must not share saved UI state.
-                saveableStateHolder.SaveableStateProvider(key = entry.id) {
-                    TrapezeContent(
-                        screen = entry.screen,
-                        trapeze = trapeze,
-                        navigator = navigator,
+    Box(modifier = modifier) {
+        CompositionLocalProvider(
+            LocalTrapezeNavigator provides navigator,
+            LocalTrapezeBackStack provides backStack,
+        ) {
+            AnimatedContent(
+                targetState = currentEntry,
+                transitionSpec = {
+                    // Direction is *derived*, not tracked: the outgoing entry is still on the stack
+                    // exactly when we moved forward onto something new, and gone exactly when we
+                    // came back to something older. That holds for a single `pop` and for the
+                    // several entries `popTo` and `popToRoot` remove at once, and it needs no
+                    // remembered history — so nothing here mutates state during composition.
+                    val movedBack = backStack.entries.none { it.id == initialState.id }
+                    transition(
+                        if (movedBack) {
+                            TrapezeNavigationDirection.Backward
+                        } else {
+                            TrapezeNavigationDirection.Forward
+                        },
                     )
+                },
+                // Entries already compare by id, but stating it keeps the animation keyed on the
+                // visit rather than on anything a screen's own equality might imply.
+                contentKey = { entry -> entry.id },
+                label = "TrapezeScreen",
+            ) { entry ->
+                // Provided *inside* the animation, per rendered entry. During a transition two
+                // entries are composed at once, and the outgoing screen must keep seeing its own —
+                // `rememberNavigationResult` addresses results by entry, so handing the incoming
+                // entry to the outgoing screen would let it consume results meant for its successor.
+                CompositionLocalProvider(LocalTrapezeBackStackEntry provides entry) {
+                    // Keyed on the entry id, not the screen: two visits to an equal screen are
+                    // distinct positions in the stack and must not share saved UI state.
+                    saveableStateHolder.SaveableStateProvider(key = entry.id) {
+                        TrapezeContent(
+                            screen = entry.screen,
+                            trapeze = trapeze,
+                            navigator = navigator,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Isolated in its own composable scope so presenting or dismissing an overlay never
+        // recomposes the AnimatedContent or underlying screen.
+        TrapezeOverlaysHost(
+            backStack = backStack,
+            trapeze = trapeze,
+            handleBack = handleBack,
+            transition = transition,
+            overlayRenderer = overlayRenderer,
+        )
+    }
+}
+
+@Composable
+private fun TrapezeOverlaysHost(
+    backStack: TrapezeBackStack,
+    trapeze: Trapeze,
+    handleBack: Boolean,
+    transition: TrapezeTransitionSpec,
+    overlayRenderer: TrapezeOverlayRenderer,
+) {
+    val overlays = backStack.overlays
+    val topOverlay = overlays.lastOrNull()
+    val backDismissible = topOverlay != null &&
+        (topOverlay.style !is TrapezePresentationStyle.Dialog || topOverlay.style.dismissOnBackPress)
+
+    TrapezeBackHandler(enabled = handleBack && backDismissible) {
+        backStack.pop()
+    }
+
+    overlays.forEach { overlay ->
+        key(overlay.id) {
+            val overlayNavigator = remember(backStack, overlay.id, overlay.backStack) {
+                createOverlayNavigator(parentBackStack = backStack, overlay = overlay)
+            }
+            overlayRenderer.Render(
+                style = overlay.style,
+                onDismissRequest = { backStack.dismissOverlay(overlay.id) },
+            ) {
+                if (overlay.withNavigationStack) {
+                    NavigableTrapezeContent(
+                        navigator = overlayNavigator,
+                        backStack = overlay.backStack,
+                        trapeze = trapeze,
+                        handleBack = handleBack,
+                        transition = transition,
+                        overlayRenderer = overlayRenderer,
+                    )
+                } else {
+                    val entry = overlay.backStack.currentEntry
+                    CompositionLocalProvider(
+                        LocalTrapezeNavigator provides overlayNavigator,
+                        LocalTrapezeBackStack provides overlay.backStack,
+                        LocalTrapezeBackStackEntry provides entry,
+                    ) {
+                        TrapezeContent(
+                            screen = entry.screen,
+                            trapeze = trapeze,
+                            navigator = overlayNavigator,
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+private fun createOverlayNavigator(parentBackStack: TrapezeBackStack, overlay: TrapezeOverlayEntry): TrapezeNavigator =
+    object : TrapezeNavigator {
+        override fun navigate(screen: TrapezeScreen) {
+            overlay.backStack.push(screen)
+        }
+
+        override fun pop() {
+            if (!overlay.backStack.pop()) {
+                parentBackStack.dismissOverlay(overlay.id)
+            }
+        }
+
+        override fun <R : TrapezeNavigationResult> popWithResult(key: String, result: R) {
+            if (overlay.backStack.size > 1 || overlay.backStack.overlays.isNotEmpty()) {
+                overlay.backStack.popWithResult(key, result)
+            } else {
+                parentBackStack.dismissOverlayWithResult(overlay.id, key, result)
+            }
+        }
+
+        override fun popToRoot() {
+            overlay.backStack.popToRoot()
+        }
+
+        override fun popTo(screen: TrapezeScreen): Boolean = overlay.backStack.popTo(screen)
+
+        override fun resetRoot(screens: List<TrapezeScreen>) {
+            overlay.backStack.resetRoot(screens)
+        }
+
+        override fun present(screen: TrapezeScreen, style: TrapezePresentationStyle, withNavigationStack: Boolean) {
+            parentBackStack.present(screen, style, withNavigationStack)
+        }
+    }

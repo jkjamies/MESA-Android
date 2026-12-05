@@ -43,6 +43,7 @@ sealed interface CounterEvent : TrapezeEvent {
     data object Decrement : CounterEvent
     data object Divide : CounterEvent
     data object GoToSummary : CounterEvent
+    data object PresentSummarySheet : CounterEvent
     data object GetHelp : CounterEvent
     data object ThrowError : CounterEvent
     data class ClearError(val id: Uuid) : CounterEvent

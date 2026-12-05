@@ -22,7 +22,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.jkjamies.trapeze.TrapezeNavigationResult
+import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.TrapezeScreen
+import kotlin.uuid.Uuid
+
+internal data class TrapezeOverlayEntry(
+    val id: String,
+    val style: TrapezePresentationStyle,
+    val withNavigationStack: Boolean,
+    val presentingEntryId: String,
+    val backStack: TrapezeBackStack,
+)
 
 /**
  * A saveable backstack of [TrapezeScreen]s for navigation.
@@ -35,6 +45,9 @@ import com.jkjamies.trapeze.TrapezeScreen
 @Stable
 public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
     private var _entries by mutableStateOf(listOf(TrapezeBackStackEntry.create(root)))
+
+    internal var overlays by mutableStateOf<List<TrapezeOverlayEntry>>(emptyList())
+        private set
 
     /**
      * Pending navigation results, keyed first by the id of the entry the result is addressed
@@ -61,11 +74,55 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
     /** The number of screens in the backstack. */
     public val size: Int get() = _entries.size
 
+    internal val currentOverlay: TrapezeOverlayEntry? get() = overlays.lastOrNull()
+
     internal fun push(screen: TrapezeScreen) {
         _entries = _entries + TrapezeBackStackEntry.create(screen)
     }
 
+    internal fun present(screen: TrapezeScreen, style: TrapezePresentationStyle, withNavigationStack: Boolean) {
+        val topOverlay = overlays.lastOrNull()
+        if (topOverlay != null && topOverlay.backStack.size == 1 && topOverlay.backStack.current == screen) {
+            return
+        }
+        val presentingEntryId = topOverlay?.backStack?.currentEntry?.id ?: _entries.last().id
+        val entry = TrapezeOverlayEntry(
+            id = Uuid.random().toString(),
+            style = style,
+            withNavigationStack = withNavigationStack,
+            presentingEntryId = presentingEntryId,
+            backStack = TrapezeBackStack(screen),
+        )
+        overlays = overlays + entry
+    }
+
+    internal fun dismissOverlay(id: String) {
+        val index = overlays.indexOfFirst { it.id == id }
+        if (index >= 0) {
+            overlays = overlays.take(index)
+        }
+    }
+
+    internal fun dismissOverlayWithResult(id: String, key: String, result: TrapezeNavigationResult) {
+        val index = overlays.indexOfFirst { it.id == id }
+        if (index < 0) return
+        val overlay = overlays[index]
+        if (index == 0) {
+            setResult(overlay.presentingEntryId, key, result)
+        } else {
+            overlays[index - 1].backStack.setResult(overlay.presentingEntryId, key, result)
+        }
+        overlays = overlays.take(index)
+    }
+
     internal fun pop(): Boolean {
+        val topOverlay = overlays.lastOrNull()
+        if (topOverlay != null) {
+            if (!topOverlay.backStack.pop()) {
+                overlays = overlays.dropLast(1)
+            }
+            return true
+        }
         if (_entries.size > 1) {
             setEntries(_entries.dropLast(1))
             return true
@@ -94,15 +151,25 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
     }
 
     internal fun popWithResult(key: String, result: TrapezeNavigationResult): Boolean {
+        val topOverlay = overlays.lastOrNull()
+        if (topOverlay != null) {
+            if (topOverlay.backStack.size > 1 || topOverlay.backStack.overlays.isNotEmpty()) {
+                return topOverlay.backStack.popWithResult(key, result)
+            }
+            dismissOverlayWithResult(topOverlay.id, key, result)
+            return true
+        }
         // Only publish the result if there is somewhere for it to go. Storing a result that no
         // screen can ever consume would leak it for the lifetime of the backstack.
         if (_entries.size <= 1) return false
         val target = _entries[_entries.size - 2]
         setResult(target.id, key, result)
-        return pop()
+        setEntries(_entries.dropLast(1))
+        return true
     }
 
     internal fun popToRoot() {
+        overlays = emptyList()
         if (_entries.size > 1) {
             setEntries(listOf(_entries.first()))
         }
@@ -111,6 +178,7 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
     internal fun popTo(screen: TrapezeScreen): Boolean {
         val index = _entries.indexOfLast { it.screen == screen }
         if (index < 0) return false
+        overlays = emptyList()
         if (index < _entries.size - 1) {
             setEntries(_entries.take(index + 1))
         }
@@ -119,6 +187,7 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
 
     internal fun resetRoot(screens: List<TrapezeScreen>) {
         if (screens.isEmpty()) return
+        overlays = emptyList()
         val newEntries = if (screens.first() == _entries.first().screen) {
             // Preserve the root entry id when the root screen is unchanged so its saved UI state
             // survives synthetic backstack resets (for example, deep-linking into a child screen).
@@ -143,6 +212,10 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
 
     internal fun restore(entries: List<TrapezeBackStackEntry>) {
         _entries = entries
+    }
+
+    internal fun restoreOverlays(overlays: List<TrapezeOverlayEntry>) {
+        this.overlays = overlays
     }
 
     internal fun restoreResults(results: Map<String, Map<String, TrapezeNavigationResult>>) {

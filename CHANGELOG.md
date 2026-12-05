@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Modal overlays and multi-step modal flows (`trapeze`, `trapeze-navigation`, `trapeze-test`).** Added
+  `TrapezePresentationStyle` (`Sheet`, `FullScreenCover`, `Dialog`), `TrapezeNavigator.present`,
+  unified `pop()` / `popWithResult(...)` across pushed screens and overlays, recursive Android
+  `TrapezeBackStack.saver()` persistence for overlays and modal sub-stacks, pluggable
+  `TrapezeOverlayRenderer` (with a zero-Material Compose Foundation/UI default),
+  `TrapezeDeepLinkTarget.Overlay`, `NavigationEvent.Present` + `FakeTrapezeNavigator.awaitPresent()`,
+  and a Material 3 `ModalBottomSheet` renderer + Quick Summary Sheet in the sample `app`.
 - **Declarative path-segment deep linking (`trapeze-navigation`, `trapeze`, `trapeze-test`).** Added
   `TrapezeNavigator.resetRoot(screens)` for synthetic backstacks (preserving root entry identity
   when unchanged and pruning removed entries' results), pre-compiled zero-regex

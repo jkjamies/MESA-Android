@@ -62,8 +62,25 @@ public interface TrapezeNavigator {
     /**
      * Replaces the entire backstack with [screens] (root first).
      *
-     * If [screens] is empty, this is a no-op. Unconsumed navigation results belonging to
-     * entries removed from the stack are discarded automatically.
+     * If [screens] is empty, this is a no-op. Any active overlays are dismissed, and unconsumed
+     * navigation results belonging to entries removed from the stack are discarded automatically.
      */
     public fun resetRoot(screens: List<TrapezeScreen>)
+
+    /**
+     * Presents [screen] as a modal overlay (sheet, full-screen cover, or dialog).
+     *
+     * Inside the presented screen, calling [pop] or [popWithResult] dismisses the overlay
+     * automatically and delivers any result to the presenting backstack entry.
+     *
+     * @param screen The screen to present.
+     * @param style Visual presentation style. Defaults to [TrapezePresentationStyle.Sheet].
+     * @param withNavigationStack When `true`, mounts an isolated child backstack inside the
+     *   overlay so multi-step modal flows can push screens via [navigate]. Defaults to `false`.
+     */
+    public fun present(
+        screen: TrapezeScreen,
+        style: TrapezePresentationStyle = TrapezePresentationStyle.Sheet(),
+        withNavigationStack: Boolean = false,
+    )
 }

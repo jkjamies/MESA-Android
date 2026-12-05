@@ -35,6 +35,7 @@ kotlin {
             api(libs.compose.multiplatform.runtime)
             api(libs.compose.multiplatform.ui)
             api(libs.compose.multiplatform.animation)
+            implementation(libs.compose.multiplatform.foundation)
         }
         androidMain.dependencies {
             // Supplies the BackHandler actual. Internal to this module, so `implementation`.

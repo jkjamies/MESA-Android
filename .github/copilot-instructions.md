@@ -198,8 +198,14 @@ class FooStateHolder @AssistedInject constructor(
 | `rememberNavigationResult(key)` | Composable returning the latest result for a key (latched until the screen leaves composition) |
 | `NavigationResultEffect(key) { }` | Composable that invokes a callback once per delivered result |
 | `TrapezeNavigationResult` | Marker interface (`Parcelable` on Android via `expect/actual`, plain interface on other platforms) |
+| `TrapezePresentationStyle` | Modal overlay style (`Sheet`, `FullScreenCover`, `Dialog`) used with `TrapezeNavigator.present` |
+| `TrapezeOverlayRenderer` | Pluggable composable renderer for overlays on `NavigableTrapezeContent` (zero Material 3 dependency in `trapeze-navigation`) |
 | `TrapezeDeepLinkRouter` | Pre-compiled, zero-regex path-segment deep link router (`literal > {param} / :param > * > **`) with scheme/host allowlists and `TrapezeDeepLinkRoute` DI modularity |
 | `Intent.toDeepLinkUrl()` | Android-only `Intent` bridge (`ACTION_VIEW` + `dataString`) |
+
+### Overlays & Modal Flows
+
+Present screens via `navigator.present(screen, style, withNavigationStack)`. Inside any overlay, `pop()` and `popWithResult(key, result)` work identically to pushed screens (popping inner modal steps first, then dismissing the overlay and delivering any result to the presenting entry). `TrapezeOverlaysHost` renders in an isolated sibling composable scope so presenting/dismissing an overlay never recomposes `AnimatedContent`, and `TrapezeBackStack.saver()` persists overlays across configuration changes and process death. Pass a custom `overlayRenderer` to `NavigableTrapezeContent` to plug in Material 3 `ModalBottomSheet` without adding a Material dependency to `trapeze-navigation`.
 
 ### Deep Linking
 

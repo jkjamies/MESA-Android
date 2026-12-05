@@ -49,6 +49,7 @@ molecule-runtime = { group = "app.cash.molecule", name = "molecule-runtime", ver
 metrox-android = { group = "dev.zacsweers.metro", name = "metrox-android", version.ref = "metro" }
 compose-multiplatform-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
 compose-multiplatform-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMultiplatform" }
+compose-multiplatform-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "composeMultiplatform" }
 compose-multiplatform-animation = { group = "org.jetbrains.compose.animation", name = "animation", version.ref = "composeMultiplatform" }
 
 [plugins]

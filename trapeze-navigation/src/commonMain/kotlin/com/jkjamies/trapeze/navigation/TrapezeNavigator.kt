@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.jkjamies.trapeze.TrapezeNavigationResult
 import com.jkjamies.trapeze.TrapezeNavigator
+import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.TrapezeScreen
 
 /**
@@ -60,7 +61,7 @@ public val LocalTrapezeBackStackEntry: ProvidableCompositionLocal<TrapezeBackSta
  * Creates and remembers a [TrapezeNavigator] backed by the given [backStack].
  *
  * @param backStack The backstack to navigate with.
- * @param onRootPop Optional callback when pop is called on the root screen.
+ * @param onRootPop Optional callback when pop is called on the root screen with no active overlay.
  */
 @Composable
 public fun rememberTrapezeNavigator(backStack: TrapezeBackStack, onRootPop: (() -> Unit)? = null): TrapezeNavigator {
@@ -72,9 +73,7 @@ public fun rememberTrapezeNavigator(backStack: TrapezeBackStack, onRootPop: (() 
             }
 
             override fun pop() {
-                if (backStack.size > 1) {
-                    backStack.pop()
-                } else {
+                if (!backStack.pop()) {
                     currentOnRootPop?.invoke()
                 }
             }
@@ -96,6 +95,14 @@ public fun rememberTrapezeNavigator(backStack: TrapezeBackStack, onRootPop: (() 
 
             override fun resetRoot(screens: List<TrapezeScreen>) {
                 backStack.resetRoot(screens)
+            }
+
+            override fun present(
+                screen: TrapezeScreen,
+                style: TrapezePresentationStyle,
+                withNavigationStack: Boolean,
+            ) {
+                backStack.present(screen, style, withNavigationStack)
             }
         }
     }

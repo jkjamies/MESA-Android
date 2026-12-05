@@ -22,12 +22,50 @@ abstract interface com.jkjamies.trapeze/TrapezeNavigator { // com.jkjamies.trape
     abstract fun pop() // com.jkjamies.trapeze/TrapezeNavigator.pop|pop(){}[0]
     abstract fun popTo(com.jkjamies.trapeze/TrapezeScreen): kotlin/Boolean // com.jkjamies.trapeze/TrapezeNavigator.popTo|popTo(com.jkjamies.trapeze.TrapezeScreen){}[0]
     abstract fun popToRoot() // com.jkjamies.trapeze/TrapezeNavigator.popToRoot|popToRoot(){}[0]
+    abstract fun present(com.jkjamies.trapeze/TrapezeScreen, com.jkjamies.trapeze/TrapezePresentationStyle = ..., kotlin/Boolean = ...) // com.jkjamies.trapeze/TrapezeNavigator.present|present(com.jkjamies.trapeze.TrapezeScreen;com.jkjamies.trapeze.TrapezePresentationStyle;kotlin.Boolean){}[0]
     abstract fun resetRoot(kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen>) // com.jkjamies.trapeze/TrapezeNavigator.resetRoot|resetRoot(kotlin.collections.List<com.jkjamies.trapeze.TrapezeScreen>){}[0]
 }
 
 abstract interface com.jkjamies.trapeze/TrapezeScreen // com.jkjamies.trapeze/TrapezeScreen|null[0]
 
 abstract interface com.jkjamies.trapeze/TrapezeState // com.jkjamies.trapeze/TrapezeState|null[0]
+
+sealed interface com.jkjamies.trapeze/TrapezePresentationStyle { // com.jkjamies.trapeze/TrapezePresentationStyle|null[0]
+    final class Dialog : com.jkjamies.trapeze/TrapezePresentationStyle { // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog|null[0]
+        constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ...) // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.<init>|<init>(kotlin.Boolean;kotlin.Boolean){}[0]
+
+        final val dismissOnBackPress // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.dismissOnBackPress|{}dismissOnBackPress[0]
+            final fun <get-dismissOnBackPress>(): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.dismissOnBackPress.<get-dismissOnBackPress>|<get-dismissOnBackPress>(){}[0]
+        final val dismissOnClickOutside // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.dismissOnClickOutside|{}dismissOnClickOutside[0]
+            final fun <get-dismissOnClickOutside>(): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.dismissOnClickOutside.<get-dismissOnClickOutside>|<get-dismissOnClickOutside>(){}[0]
+
+        final fun component1(): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.component1|component1(){}[0]
+        final fun component2(): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.component2|component2(){}[0]
+        final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ...): com.jkjamies.trapeze/TrapezePresentationStyle.Dialog // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.copy|copy(kotlin.Boolean;kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.jkjamies.trapeze/TrapezePresentationStyle.Dialog.toString|toString(){}[0]
+    }
+
+    final class Sheet : com.jkjamies.trapeze/TrapezePresentationStyle { // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet|null[0]
+        constructor <init>(kotlin/Boolean = ...) // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet.<init>|<init>(kotlin.Boolean){}[0]
+
+        final val dismissOnScrimClick // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet.dismissOnScrimClick|{}dismissOnScrimClick[0]
+            final fun <get-dismissOnScrimClick>(): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet.dismissOnScrimClick.<get-dismissOnScrimClick>|<get-dismissOnScrimClick>(){}[0]
+
+        final fun component1(): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet.component1|component1(){}[0]
+        final fun copy(kotlin/Boolean = ...): com.jkjamies.trapeze/TrapezePresentationStyle.Sheet // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet.copy|copy(kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.jkjamies.trapeze/TrapezePresentationStyle.Sheet.toString|toString(){}[0]
+    }
+
+    final object FullScreenCover : com.jkjamies.trapeze/TrapezePresentationStyle { // com.jkjamies.trapeze/TrapezePresentationStyle.FullScreenCover|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.jkjamies.trapeze/TrapezePresentationStyle.FullScreenCover.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.jkjamies.trapeze/TrapezePresentationStyle.FullScreenCover.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.jkjamies.trapeze/TrapezePresentationStyle.FullScreenCover.toString|toString(){}[0]
+    }
+}
 
 abstract class <#A: com.jkjamies.trapeze/TrapezeScreen, #B: com.jkjamies.trapeze/TrapezeState, #C: com.jkjamies.trapeze/TrapezeEvent> com.jkjamies.trapeze/TrapezeStateHolder { // com.jkjamies.trapeze/TrapezeStateHolder|null[0]
     constructor <init>() // com.jkjamies.trapeze/TrapezeStateHolder.<init>|<init>(){}[0]
@@ -89,6 +127,9 @@ final val com.jkjamies.trapeze/LocalTrapeze // com.jkjamies.trapeze/LocalTrapeze
 final val com.jkjamies.trapeze/com_jkjamies_trapeze_Trapeze$stableprop // com.jkjamies.trapeze/com_jkjamies_trapeze_Trapeze$stableprop|#static{}com_jkjamies_trapeze_Trapeze$stableprop[0]
 final val com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeMessage$stableprop // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeMessage$stableprop|#static{}com_jkjamies_trapeze_TrapezeMessage$stableprop[0]
 final val com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeMessageManager$stableprop // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeMessageManager$stableprop|#static{}com_jkjamies_trapeze_TrapezeMessageManager$stableprop[0]
+final val com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_Dialog$stableprop // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_Dialog$stableprop|#static{}com_jkjamies_trapeze_TrapezePresentationStyle_Dialog$stableprop[0]
+final val com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_FullScreenCover$stableprop // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_FullScreenCover$stableprop|#static{}com_jkjamies_trapeze_TrapezePresentationStyle_FullScreenCover$stableprop[0]
+final val com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_Sheet$stableprop // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_Sheet$stableprop|#static{}com_jkjamies_trapeze_TrapezePresentationStyle_Sheet$stableprop[0]
 final val com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeStateHolder$stableprop // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeStateHolder$stableprop|#static{}com_jkjamies_trapeze_TrapezeStateHolder$stableprop[0]
 final val com.jkjamies.trapeze/com_jkjamies_trapeze_Trapeze_Builder$stableprop // com.jkjamies.trapeze/com_jkjamies_trapeze_Trapeze_Builder$stableprop|#static{}com_jkjamies_trapeze_Trapeze_Builder$stableprop[0]
 
@@ -97,6 +138,9 @@ final fun com.jkjamies.trapeze/TrapezeContent(com.jkjamies.trapeze/TrapezeScreen
 final fun com.jkjamies.trapeze/com_jkjamies_trapeze_Trapeze$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze/com_jkjamies_trapeze_Trapeze$stableprop_getter|com_jkjamies_trapeze_Trapeze$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeMessage$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeMessage$stableprop_getter|com_jkjamies_trapeze_TrapezeMessage$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeMessageManager$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeMessageManager$stableprop_getter|com_jkjamies_trapeze_TrapezeMessageManager$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_Dialog$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_Dialog$stableprop_getter|com_jkjamies_trapeze_TrapezePresentationStyle_Dialog$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_FullScreenCover$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_FullScreenCover$stableprop_getter|com_jkjamies_trapeze_TrapezePresentationStyle_FullScreenCover$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_Sheet$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezePresentationStyle_Sheet$stableprop_getter|com_jkjamies_trapeze_TrapezePresentationStyle_Sheet$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeStateHolder$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze/com_jkjamies_trapeze_TrapezeStateHolder$stableprop_getter|com_jkjamies_trapeze_TrapezeStateHolder$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze/com_jkjamies_trapeze_Trapeze_Builder$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze/com_jkjamies_trapeze_Trapeze_Builder$stableprop_getter|com_jkjamies_trapeze_Trapeze_Builder$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze/rememberRetainedCoroutineScope(androidx.compose.runtime/Composer?, kotlin/Int): kotlinx.coroutines/CoroutineScope // com.jkjamies.trapeze/rememberRetainedCoroutineScope|rememberRetainedCoroutineScope(androidx.compose.runtime.Composer?;kotlin.Int){}[0]

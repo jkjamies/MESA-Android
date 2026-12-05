@@ -9,18 +9,21 @@ public final class com/jkjamies/trapeze/test/FakeTrapezeNavigator : com/jkjamies
 	public final fun awaitPopTo (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun awaitPopToRoot (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun awaitPopWithResult (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun awaitPresent (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun awaitResetRoot (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun expectNoEvents ()V
 	public final fun getEvents ()Ljava/util/List;
 	public final fun getNavigatedScreens ()Ljava/util/List;
 	public final fun getPopCount ()I
 	public final fun getPopToReturns ()Z
+	public final fun getPresentedScreens ()Ljava/util/List;
 	public final fun getResults ()Ljava/util/Map;
 	public fun navigate (Lcom/jkjamies/trapeze/TrapezeScreen;)V
 	public fun pop ()V
 	public fun popTo (Lcom/jkjamies/trapeze/TrapezeScreen;)Z
 	public fun popToRoot ()V
 	public fun popWithResult (Ljava/lang/String;Lcom/jkjamies/trapeze/TrapezeNavigationResult;)V
+	public fun present (Lcom/jkjamies/trapeze/TrapezeScreen;Lcom/jkjamies/trapeze/TrapezePresentationStyle;Z)V
 	public fun resetRoot (Ljava/util/List;)V
 	public final fun setPopToReturns (Z)V
 }
@@ -78,6 +81,22 @@ public final class com/jkjamies/trapeze/test/NavigationEvent$PopWithResult : com
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getKey ()Ljava/lang/String;
 	public final fun getResult ()Lcom/jkjamies/trapeze/TrapezeNavigationResult;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/jkjamies/trapeze/test/NavigationEvent$Present : com/jkjamies/trapeze/test/NavigationEvent {
+	public static final field $stable I
+	public fun <init> (Lcom/jkjamies/trapeze/TrapezeScreen;Lcom/jkjamies/trapeze/TrapezePresentationStyle;Z)V
+	public final fun component1 ()Lcom/jkjamies/trapeze/TrapezeScreen;
+	public final fun component2 ()Lcom/jkjamies/trapeze/TrapezePresentationStyle;
+	public final fun component3 ()Z
+	public final fun copy (Lcom/jkjamies/trapeze/TrapezeScreen;Lcom/jkjamies/trapeze/TrapezePresentationStyle;Z)Lcom/jkjamies/trapeze/test/NavigationEvent$Present;
+	public static synthetic fun copy$default (Lcom/jkjamies/trapeze/test/NavigationEvent$Present;Lcom/jkjamies/trapeze/TrapezeScreen;Lcom/jkjamies/trapeze/TrapezePresentationStyle;ZILjava/lang/Object;)Lcom/jkjamies/trapeze/test/NavigationEvent$Present;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScreen ()Lcom/jkjamies/trapeze/TrapezeScreen;
+	public final fun getStyle ()Lcom/jkjamies/trapeze/TrapezePresentationStyle;
+	public final fun getWithNavigationStack ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
