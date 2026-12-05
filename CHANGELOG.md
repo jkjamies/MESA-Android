@@ -9,6 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Tabs and nested navigation (`trapeze-navigation`).** Added `TrapezeTab`, `TrapezeTabBackBehavior`,
+  `TrapezeTabState`, `rememberSaveableTabState` (with Android `TrapezeTabState.saver()` persisting
+  selected tab, visit history, and per-tab backstacks + overlays across process death),
+  `TrapezeTabHost`, reselect-to-root, and cross-tab deep link composition via
+  `TrapezeDeepLinkTarget.Tab`.
 - **Modal overlays and multi-step modal flows (`trapeze`, `trapeze-navigation`, `trapeze-test`).** Added
   `TrapezePresentationStyle` (`Sheet`, `FullScreenCover`, `Dialog`), `TrapezeNavigator.present`,
   unified `pop()` / `popWithResult(...)` across pushed screens and overlays, recursive Android

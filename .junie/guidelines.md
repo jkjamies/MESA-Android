@@ -200,8 +200,13 @@ class FooStateHolder @AssistedInject constructor(
 | `TrapezeNavigationResult` | Marker interface (`Parcelable` on Android via `expect/actual`, plain interface on other platforms) |
 | `TrapezePresentationStyle` | Modal overlay style (`Sheet`, `FullScreenCover`, `Dialog`) used with `TrapezeNavigator.present` |
 | `TrapezeOverlayRenderer` | Pluggable composable renderer for overlays on `NavigableTrapezeContent` (zero Material 3 dependency in `trapeze-navigation`) |
+| `TrapezeTab` / `TrapezeTabState` / `TrapezeTabHost` | Lazy, isolated, saveable per-tab navigation shell (`rememberSaveableTabState`, `TrapezeTabBackBehavior`, reselect-to-root, cross-tab deep links via `TrapezeDeepLinkTarget.Tab`) |
 | `TrapezeDeepLinkRouter` | Pre-compiled, zero-regex path-segment deep link router (`literal > {param} / :param > * > **`) with scheme/host allowlists and `TrapezeDeepLinkRoute` DI modularity |
 | `Intent.toDeepLinkUrl()` | Android-only `Intent` bridge (`ACTION_VIEW` + `dataString`) |
+
+### Tabs & Nested Navigation
+
+Use `rememberSaveableTabState` + `TrapezeTabHost` for multi-tab apps: each tab lazily owns an isolated `TrapezeBackStack` (persisted with overlays and pending results on Android via `TrapezeTabState.saver()`), re-tapping the active tab pops it to root by default (`popToRootOnReselect = true`), system back resolves active overlay → active tab stack → `TrapezeTabBackBehavior` (`SwitchToInitialTab`, `HistoryOrder`, `ExitAtTabRoot`), and `TrapezeDeepLinkTarget.Tab` handles cross-tab deep links via `tabState.handle(url, router)`. Arbitrary nested `NavigableTrapezeContent` hosts also compose naturally via LIFO `TrapezeBackHandler` + `onRootPop`.
 
 ### Overlays & Modal Flows
 

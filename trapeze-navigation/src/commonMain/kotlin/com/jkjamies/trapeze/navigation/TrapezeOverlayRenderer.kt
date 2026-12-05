@@ -36,13 +36,17 @@ import androidx.compose.ui.window.DialogProperties
 import com.jkjamies.trapeze.TrapezePresentationStyle
 
 /**
- * Renders a modal overlay container around [content] according to [style].
+ * Renders a modal overlay container around screen content according to a [TrapezePresentationStyle].
  *
  * Pass a custom renderer to [NavigableTrapezeContent] to integrate design-system surfaces
  * (such as Material 3 `ModalBottomSheet`) while keeping `trapeze-navigation` free of Material
  * dependencies.
  */
 public fun interface TrapezeOverlayRenderer {
+    /**
+     * Renders a modal container for [style] wrapping [content] and invoking [onDismissRequest]
+     * when the user dismisses the overlay interactively.
+     */
     @Composable
     public fun Render(style: TrapezePresentationStyle, onDismissRequest: () -> Unit, content: @Composable () -> Unit)
 

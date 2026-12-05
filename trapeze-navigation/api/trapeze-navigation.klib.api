@@ -17,6 +17,18 @@ final enum class com.jkjamies.trapeze.navigation/TrapezeNavigationDirection : ko
     final fun values(): kotlin/Array<com.jkjamies.trapeze.navigation/TrapezeNavigationDirection> // com.jkjamies.trapeze.navigation/TrapezeNavigationDirection.values|values#static(){}[0]
 }
 
+final enum class com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior : kotlin/Enum<com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior> { // com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior|null[0]
+    enum entry ExitAtTabRoot // com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior.ExitAtTabRoot|null[0]
+    enum entry HistoryOrder // com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior.HistoryOrder|null[0]
+    enum entry SwitchToInitialTab // com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior.SwitchToInitialTab|null[0]
+
+    final val entries // com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior> // com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior // com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior> // com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior.values|values#static(){}[0]
+}
+
 abstract fun interface com.jkjamies.trapeze.navigation/TrapezeOverlayRenderer { // com.jkjamies.trapeze.navigation/TrapezeOverlayRenderer|null[0]
     abstract fun Render(com.jkjamies.trapeze/TrapezePresentationStyle, kotlin/Function0<kotlin/Unit>, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // com.jkjamies.trapeze.navigation/TrapezeOverlayRenderer.Render|Render(com.jkjamies.trapeze.TrapezePresentationStyle;kotlin.Function0<kotlin.Unit>;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 
@@ -31,6 +43,13 @@ abstract interface com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute { // com
         abstract fun <get-pattern>(): kotlin/String // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute.pattern.<get-pattern>|<get-pattern>(){}[0]
 
     abstract fun resolve(com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute.resolve|resolve(com.jkjamies.trapeze.navigation.TrapezeDeepLinkMatch){}[0]
+}
+
+abstract interface com.jkjamies.trapeze.navigation/TrapezeTab { // com.jkjamies.trapeze.navigation/TrapezeTab|null[0]
+    abstract val id // com.jkjamies.trapeze.navigation/TrapezeTab.id|{}id[0]
+        abstract fun <get-id>(): kotlin/String // com.jkjamies.trapeze.navigation/TrapezeTab.id.<get-id>|<get-id>(){}[0]
+    abstract val rootScreen // com.jkjamies.trapeze.navigation/TrapezeTab.rootScreen|{}rootScreen[0]
+        abstract fun <get-rootScreen>(): com.jkjamies.trapeze/TrapezeScreen // com.jkjamies.trapeze.navigation/TrapezeTab.rootScreen.<get-rootScreen>|<get-rootScreen>(){}[0]
 }
 
 sealed interface com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget|null[0]
@@ -69,10 +88,51 @@ sealed interface com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget { // com.
         final fun toString(): kotlin/String // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.toString|toString(){}[0]
     }
 
+    final class Tab : com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab|null[0]
+        constructor <init>(com.jkjamies.trapeze.navigation/TrapezeTab, com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget? = ...) // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.<init>|<init>(com.jkjamies.trapeze.navigation.TrapezeTab;com.jkjamies.trapeze.navigation.TrapezeDeepLinkTarget?){}[0]
+
+        final val tab // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.tab|{}tab[0]
+            final fun <get-tab>(): com.jkjamies.trapeze.navigation/TrapezeTab // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.tab.<get-tab>|<get-tab>(){}[0]
+        final val target // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.target|{}target[0]
+            final fun <get-target>(): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.target.<get-target>|<get-target>(){}[0]
+
+        final fun component1(): com.jkjamies.trapeze.navigation/TrapezeTab // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.component1|component1(){}[0]
+        final fun component2(): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.component2|component2(){}[0]
+        final fun copy(com.jkjamies.trapeze.navigation/TrapezeTab = ..., com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget? = ...): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.copy|copy(com.jkjamies.trapeze.navigation.TrapezeTab;com.jkjamies.trapeze.navigation.TrapezeDeepLinkTarget?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab.toString|toString(){}[0]
+    }
+
     final object Companion { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Companion|null[0]
         final fun overlay(com.jkjamies.trapeze/TrapezeScreen, com.jkjamies.trapeze/TrapezePresentationStyle = ..., kotlin/Boolean = ...): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Overlay // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Companion.overlay|overlay(com.jkjamies.trapeze.TrapezeScreen;com.jkjamies.trapeze.TrapezePresentationStyle;kotlin.Boolean){}[0]
         final fun stack(kotlin/Array<out com.jkjamies.trapeze/TrapezeScreen>..., kotlin/Boolean = ...): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Companion.stack|stack(kotlin.Array<out|com.jkjamies.trapeze.TrapezeScreen>...;kotlin.Boolean){}[0]
+        final fun tab(com.jkjamies.trapeze.navigation/TrapezeTab, com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget? = ...): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Tab // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Companion.tab|tab(com.jkjamies.trapeze.navigation.TrapezeTab;com.jkjamies.trapeze.navigation.TrapezeDeepLinkTarget?){}[0]
     }
+}
+
+final class <#A: com.jkjamies.trapeze.navigation/TrapezeTab> com.jkjamies.trapeze.navigation/TrapezeTabState { // com.jkjamies.trapeze.navigation/TrapezeTabState|null[0]
+    final val backBehavior // com.jkjamies.trapeze.navigation/TrapezeTabState.backBehavior|{}backBehavior[0]
+        final fun <get-backBehavior>(): com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior // com.jkjamies.trapeze.navigation/TrapezeTabState.backBehavior.<get-backBehavior>|<get-backBehavior>(){}[0]
+    final val currentBackStack // com.jkjamies.trapeze.navigation/TrapezeTabState.currentBackStack|{}currentBackStack[0]
+        final fun <get-currentBackStack>(): com.jkjamies.trapeze.navigation/TrapezeBackStack // com.jkjamies.trapeze.navigation/TrapezeTabState.currentBackStack.<get-currentBackStack>|<get-currentBackStack>(){}[0]
+    final val initialTab // com.jkjamies.trapeze.navigation/TrapezeTabState.initialTab|{}initialTab[0]
+        final fun <get-initialTab>(): #A // com.jkjamies.trapeze.navigation/TrapezeTabState.initialTab.<get-initialTab>|<get-initialTab>(){}[0]
+    final val popToRootOnReselect // com.jkjamies.trapeze.navigation/TrapezeTabState.popToRootOnReselect|{}popToRootOnReselect[0]
+        final fun <get-popToRootOnReselect>(): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeTabState.popToRootOnReselect.<get-popToRootOnReselect>|<get-popToRootOnReselect>(){}[0]
+    final val tabs // com.jkjamies.trapeze.navigation/TrapezeTabState.tabs|{}tabs[0]
+        final fun <get-tabs>(): kotlin.collections/List<#A> // com.jkjamies.trapeze.navigation/TrapezeTabState.tabs.<get-tabs>|<get-tabs>(){}[0]
+
+    final var selectedTab // com.jkjamies.trapeze.navigation/TrapezeTabState.selectedTab|{}selectedTab[0]
+        final fun <get-selectedTab>(): #A // com.jkjamies.trapeze.navigation/TrapezeTabState.selectedTab.<get-selectedTab>|<get-selectedTab>(){}[0]
+
+    final fun backStackFor(#A): com.jkjamies.trapeze.navigation/TrapezeBackStack // com.jkjamies.trapeze.navigation/TrapezeTabState.backStackFor|backStackFor(1:0){}[0]
+    final fun handle(com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeTabState.handle|handle(com.jkjamies.trapeze.navigation.TrapezeDeepLinkTarget){}[0]
+    final fun handle(kotlin/String, com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeTabState.handle|handle(kotlin.String;com.jkjamies.trapeze.navigation.TrapezeDeepLinkRouter){}[0]
+    final fun hasVisited(#A): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeTabState.hasVisited|hasVisited(1:0){}[0]
+    final fun selectTab(#A) // com.jkjamies.trapeze.navigation/TrapezeTabState.selectTab|selectTab(1:0){}[0]
+
+    final object Companion // com.jkjamies.trapeze.navigation/TrapezeTabState.Companion|null[0]
 }
 
 final class com.jkjamies.trapeze.navigation/TrapezeBackStack { // com.jkjamies.trapeze.navigation/TrapezeBackStack|null[0]
@@ -156,8 +216,12 @@ final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_Trapez
 final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop[0]
 final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Overlay$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Overlay$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Overlay$stableprop[0]
 final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Tab$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Tab$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Tab$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTabState$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTabState$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeTabState$stableprop[0]
 final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop[0]
 
+final fun <#A: com.jkjamies.trapeze.navigation/TrapezeTab> com.jkjamies.trapeze.navigation/TrapezeTabHost(com.jkjamies.trapeze.navigation/TrapezeTabState<#A>, androidx.compose.ui/Modifier?, com.jkjamies.trapeze/Trapeze?, kotlin/Boolean, com.jkjamies.trapeze.navigation/TrapezeOverlayRenderer?, kotlin/Function2<androidx.compose.animation/AnimatedContentTransitionScope<com.jkjamies.trapeze.navigation/TrapezeBackStackEntry>, com.jkjamies.trapeze.navigation/TrapezeNavigationDirection, androidx.compose.animation/ContentTransform>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.jkjamies.trapeze.navigation/TrapezeTabHost|TrapezeTabHost(com.jkjamies.trapeze.navigation.TrapezeTabState<0:0>;androidx.compose.ui.Modifier?;com.jkjamies.trapeze.Trapeze?;kotlin.Boolean;com.jkjamies.trapeze.navigation.TrapezeOverlayRenderer?;kotlin.Function2<androidx.compose.animation.AnimatedContentTransitionScope<com.jkjamies.trapeze.navigation.TrapezeBackStackEntry>,com.jkjamies.trapeze.navigation.TrapezeNavigationDirection,androidx.compose.animation.ContentTransform>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<com.jkjamies.trapeze.navigation.TrapezeTab>}[0]
+final fun <#A: com.jkjamies.trapeze.navigation/TrapezeTab> com.jkjamies.trapeze.navigation/rememberSaveableTabState(kotlin.collections/List<#A>, #A?, kotlin/Boolean, com.jkjamies.trapeze.navigation/TrapezeTabBackBehavior?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.jkjamies.trapeze.navigation/TrapezeTabState<#A> // com.jkjamies.trapeze.navigation/rememberSaveableTabState|rememberSaveableTabState(kotlin.collections.List<0:0>;0:0?;kotlin.Boolean;com.jkjamies.trapeze.navigation.TrapezeTabBackBehavior?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<com.jkjamies.trapeze.navigation.TrapezeTab>}[0]
 final fun com.jkjamies.trapeze.navigation/NavigableTrapezeContent(com.jkjamies.trapeze/TrapezeNavigator, com.jkjamies.trapeze.navigation/TrapezeBackStack, androidx.compose.ui/Modifier?, com.jkjamies.trapeze/Trapeze?, kotlin/Boolean, com.jkjamies.trapeze.navigation/TrapezeOverlayRenderer?, kotlin/Function2<androidx.compose.animation/AnimatedContentTransitionScope<com.jkjamies.trapeze.navigation/TrapezeBackStackEntry>, com.jkjamies.trapeze.navigation/TrapezeNavigationDirection, androidx.compose.animation/ContentTransform>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.jkjamies.trapeze.navigation/NavigableTrapezeContent|NavigableTrapezeContent(com.jkjamies.trapeze.TrapezeNavigator;com.jkjamies.trapeze.navigation.TrapezeBackStack;androidx.compose.ui.Modifier?;com.jkjamies.trapeze.Trapeze?;kotlin.Boolean;com.jkjamies.trapeze.navigation.TrapezeOverlayRenderer?;kotlin.Function2<androidx.compose.animation.AnimatedContentTransitionScope<com.jkjamies.trapeze.navigation.TrapezeBackStackEntry>,com.jkjamies.trapeze.navigation.TrapezeNavigationDirection,androidx.compose.animation.ContentTransform>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.jkjamies.trapeze.navigation/NavigationResultEffect(kotlin/String, com.jkjamies.trapeze.navigation/TrapezeBackStack?, com.jkjamies.trapeze.navigation/TrapezeBackStackEntry?, kotlin/Function1<com.jkjamies.trapeze/TrapezeNavigationResult, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.jkjamies.trapeze.navigation/NavigationResultEffect|NavigationResultEffect(kotlin.String;com.jkjamies.trapeze.navigation.TrapezeBackStack?;com.jkjamies.trapeze.navigation.TrapezeBackStackEntry?;kotlin.Function1<com.jkjamies.trapeze.TrapezeNavigationResult,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter(kotlin/Function1<com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder, kotlin/Unit>): com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter|TrapezeDeepLinkRouter(kotlin.Function1<com.jkjamies.trapeze.navigation.TrapezeDeepLinkRouter.Builder,kotlin.Unit>){}[0]
@@ -172,6 +236,8 @@ final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_Trapez
 final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Overlay$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Overlay$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Overlay$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Tab$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Tab$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Tab$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTabState$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTabState$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeTabState$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.navigation/rememberNavigationResult(kotlin/String, com.jkjamies.trapeze.navigation/TrapezeBackStack?, com.jkjamies.trapeze.navigation/TrapezeBackStackEntry?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.jkjamies.trapeze/TrapezeNavigationResult? // com.jkjamies.trapeze.navigation/rememberNavigationResult|rememberNavigationResult(kotlin.String;com.jkjamies.trapeze.navigation.TrapezeBackStack?;com.jkjamies.trapeze.navigation.TrapezeBackStackEntry?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.jkjamies.trapeze.navigation/rememberSaveableBackStack(com.jkjamies.trapeze/TrapezeScreen, androidx.compose.runtime/Composer?, kotlin/Int): com.jkjamies.trapeze.navigation/TrapezeBackStack // com.jkjamies.trapeze.navigation/rememberSaveableBackStack|rememberSaveableBackStack(com.jkjamies.trapeze.TrapezeScreen;androidx.compose.runtime.Composer?;kotlin.Int){}[0]

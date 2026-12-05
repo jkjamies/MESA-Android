@@ -53,7 +53,7 @@ public fun TrapezeBackStack.Companion.saver(): Saver<TrapezeBackStack, *> = Save
     restore = { bundle -> restoreBackStack(bundle) },
 )
 
-private fun saveBackStack(backStack: TrapezeBackStack): Bundle {
+internal fun saveBackStack(backStack: TrapezeBackStack): Bundle {
     val bundle = Bundle()
     val entries = backStack.entries
     bundle.putParcelableArrayList(KEY_SCREENS, ArrayList(entries.map { it.screen }))
@@ -76,7 +76,7 @@ private fun saveBackStack(backStack: TrapezeBackStack): Bundle {
     return bundle
 }
 
-private fun restoreBackStack(bundle: Bundle): TrapezeBackStack? {
+internal fun restoreBackStack(bundle: Bundle): TrapezeBackStack? {
     val entries = restoreEntries(bundle)
     if (entries.isEmpty()) return null
 

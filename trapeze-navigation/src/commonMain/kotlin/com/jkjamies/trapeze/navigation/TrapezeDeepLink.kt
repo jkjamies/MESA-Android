@@ -74,6 +74,16 @@ public sealed interface TrapezeDeepLinkTarget {
         public val withNavigationStack: Boolean = false,
     ) : TrapezeDeepLinkTarget
 
+    /**
+     * Switches to [tab] in a [TrapezeTabHost] and optionally applies [target] to that tab's
+     * isolated backstack or overlay host.
+     *
+     * If handled by a single-stack [TrapezeNavigator] without a tab host, any nested [target]
+     * is applied directly.
+     */
+    public data class Tab(public val tab: TrapezeTab, public val target: TrapezeDeepLinkTarget? = null) :
+        TrapezeDeepLinkTarget
+
     public companion object {
         /** Convenience factory for creating a [Stack] target from vararg [screens]. */
         public fun stack(vararg screens: TrapezeScreen, append: Boolean = false): Stack =
@@ -85,6 +95,9 @@ public sealed interface TrapezeDeepLinkTarget {
             style: TrapezePresentationStyle = TrapezePresentationStyle.Sheet(),
             withNavigationStack: Boolean = false,
         ): Overlay = Overlay(screen = screen, style = style, withNavigationStack = withNavigationStack)
+
+        /** Convenience factory for creating a cross-tab [Tab] target. */
+        public fun tab(tab: TrapezeTab, target: TrapezeDeepLinkTarget? = null): Tab = Tab(tab = tab, target = target)
     }
 }
 
@@ -199,6 +212,11 @@ public class TrapezeDeepLinkRouter private constructor(
                 withNavigationStack = target.withNavigationStack,
             )
             true
+        }
+
+        is TrapezeDeepLinkTarget.Tab -> {
+            val nested = target.target ?: return false
+            applyTarget(nested, navigator)
         }
     }
 
