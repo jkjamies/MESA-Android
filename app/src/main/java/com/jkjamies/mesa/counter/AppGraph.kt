@@ -18,7 +18,11 @@ package com.jkjamies.mesa.counter
 
 import android.app.Application
 import android.content.Context
+import com.jkjamies.mesa.features.counter.presentation.CounterScreen
+import com.jkjamies.mesa.features.summary.presentation.SummaryScreen
 import com.jkjamies.trapeze.Trapeze
+import com.jkjamies.trapeze.navigation.TrapezeDeepLinkRouter
+import com.jkjamies.trapeze.navigation.TrapezeDeepLinkTarget
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Multibinds
@@ -44,6 +48,28 @@ interface AppGraph : MetroAppComponentProviders {
             .apply { stateHolderFactories.forEach { addStateHolderFactory(it) } }
             .apply { uiFactories.forEach { addUiFactory(it) } }
             .build()
+
+    val deepLinkRouter: TrapezeDeepLinkRouter
+        @Provides
+        @SingleIn(AppScope::class)
+        get() = TrapezeDeepLinkRouter {
+            allowSchemes("mesa", "https")
+            allowHosts("mesa.app")
+            route("counter") {
+                TrapezeDeepLinkTarget.stack(CounterScreen(initialCount = 0))
+            }
+            route("counter/{initialCount}") { match ->
+                val initial = match.intParam("initialCount") ?: return@route null
+                TrapezeDeepLinkTarget.stack(CounterScreen(initialCount = initial))
+            }
+            route("summary/{value}") { match ->
+                val value = match.intParam("value") ?: return@route null
+                TrapezeDeepLinkTarget.stack(
+                    CounterScreen(initialCount = 0),
+                    SummaryScreen(finalCount = value),
+                )
+            }
+        }
 
     @Provides fun provideApplicationContext(application: Application): Context = application
 

@@ -100,14 +100,25 @@ class FakeTrapezeNavigatorTest :
                 }
             }
 
+            When("resetRoot is called") {
+                val stack = listOf(TestScreen("home"), TestScreen("detail"))
+                navigator.resetRoot(stack)
+
+                Then("the events list contains a ResetRoot event with the stack") {
+                    val event = navigator.events.last().shouldBeInstanceOf<NavigationEvent.ResetRoot>()
+                    event.screens shouldBe stack
+                }
+            }
+
             When("events are recorded in sequence") {
                 Then("events list preserves order") {
-                    navigator.events.size shouldBe 5
+                    navigator.events.size shouldBe 6
                     navigator.events[0].shouldBeInstanceOf<NavigationEvent.Navigate>()
                     navigator.events[1].shouldBeInstanceOf<NavigationEvent.Pop>()
                     navigator.events[2].shouldBeInstanceOf<NavigationEvent.PopWithResult>()
                     navigator.events[3].shouldBeInstanceOf<NavigationEvent.PopToRoot>()
                     navigator.events[4].shouldBeInstanceOf<NavigationEvent.PopTo>()
+                    navigator.events[5].shouldBeInstanceOf<NavigationEvent.ResetRoot>()
                 }
             }
         }
@@ -148,6 +159,14 @@ class FakeTrapezeNavigatorTest :
                 Then("awaitPopTo returns the target screen") {
                     navigator.popTo(TestScreen("target"))
                     navigator.awaitPopTo() shouldBe TestScreen("target")
+                }
+            }
+
+            When("resetRoot is called") {
+                Then("awaitResetRoot returns the new stack") {
+                    val stack = listOf(TestScreen("root"), TestScreen("child"))
+                    navigator.resetRoot(stack)
+                    navigator.awaitResetRoot() shouldBe stack
                 }
             }
 

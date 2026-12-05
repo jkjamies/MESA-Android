@@ -117,6 +117,18 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
         return true
     }
 
+    internal fun resetRoot(screens: List<TrapezeScreen>) {
+        if (screens.isEmpty()) return
+        val newEntries = if (screens.first() == _entries.first().screen) {
+            // Preserve the root entry id when the root screen is unchanged so its saved UI state
+            // survives synthetic backstack resets (for example, deep-linking into a child screen).
+            listOf(_entries.first()) + screens.drop(1).map { TrapezeBackStackEntry.create(it) }
+        } else {
+            screens.map { TrapezeBackStackEntry.create(it) }
+        }
+        setEntries(newEntries)
+    }
+
     /**
      * Replaces the entry list, discarding results addressed to entries that are no longer on
      * the stack. Every removal path goes through here so results cannot accumulate.

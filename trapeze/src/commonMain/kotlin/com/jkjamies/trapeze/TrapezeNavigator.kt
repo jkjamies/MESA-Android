@@ -58,4 +58,12 @@ public interface TrapezeNavigator {
      * @return `true` if the screen was found and the backstack was updated, `false` otherwise.
      */
     public fun popTo(screen: TrapezeScreen): Boolean
+
+    /**
+     * Replaces the entire backstack with [screens] (root first).
+     *
+     * If [screens] is empty, this is a no-op. Unconsumed navigation results belonging to
+     * entries removed from the stack are discarded automatically.
+     */
+    public fun resetRoot(screens: List<TrapezeScreen>)
 }

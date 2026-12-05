@@ -93,6 +93,10 @@ public fun rememberTrapezeNavigator(backStack: TrapezeBackStack, onRootPop: (() 
             }
 
             override fun popTo(screen: TrapezeScreen): Boolean = backStack.popTo(screen)
+
+            override fun resetRoot(screens: List<TrapezeScreen>) {
+                backStack.resetRoot(screens)
+            }
         }
     }
 }

@@ -33,6 +33,69 @@ public final class com/jkjamies/trapeze/navigation/TrapezeBackStack_jvmKt {
 	public static final fun rememberSaveableBackStack (Lcom/jkjamies/trapeze/TrapezeScreen;Landroidx/compose/runtime/Composer;I)Lcom/jkjamies/trapeze/navigation/TrapezeBackStack;
 }
 
+public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkKt {
+	public static final fun TrapezeDeepLinkRouter (Lkotlin/jvm/functions/Function1;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter;
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkMatch {
+	public static final field $stable I
+	public final fun boolParam (Ljava/lang/String;)Ljava/lang/Boolean;
+	public final fun getRemainingPath ()Ljava/util/List;
+	public final fun intParam (Ljava/lang/String;)Ljava/lang/Integer;
+	public final fun intQuery (Ljava/lang/String;)Ljava/lang/Integer;
+	public final fun longParam (Ljava/lang/String;)Ljava/lang/Long;
+	public final fun param (Ljava/lang/String;)Ljava/lang/String;
+	public final fun query (Ljava/lang/String;)Ljava/lang/String;
+	public final fun queryValues (Ljava/lang/String;)Ljava/util/List;
+}
+
+public abstract interface class com/jkjamies/trapeze/navigation/TrapezeDeepLinkRoute {
+	public abstract fun getPattern ()Ljava/lang/String;
+	public abstract fun resolve (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkMatch;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun handle (Ljava/lang/String;Lcom/jkjamies/trapeze/TrapezeNavigator;)Z
+	public final fun resolve (Ljava/lang/String;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter$Builder {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun allowHosts ([Ljava/lang/String;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter$Builder;
+	public final fun allowSchemes ([Ljava/lang/String;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter$Builder;
+	public final fun build ()Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter;
+	public final fun route (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRoute;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter$Builder;
+	public final fun route (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter$Builder;
+	public final fun routes (Ljava/lang/Iterable;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter$Builder;
+}
+
+public abstract interface class com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget {
+	public static final field Companion Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Companion;
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Companion {
+	public final fun stack ([Lcom/jkjamies/trapeze/TrapezeScreen;Z)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack;
+	public static synthetic fun stack$default (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Companion;[Lcom/jkjamies/trapeze/TrapezeScreen;ZILjava/lang/Object;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack;
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack : com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Z)V
+	public synthetic fun <init> (Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/util/List;Z)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack;
+	public static synthetic fun copy$default (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack;Ljava/util/List;ZILjava/lang/Object;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppend ()Z
+	public final fun getScreens ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/jkjamies/trapeze/navigation/TrapezeNavigationDirection : java/lang/Enum {
 	public static final field Backward Lcom/jkjamies/trapeze/navigation/TrapezeNavigationDirection;
 	public static final field Forward Lcom/jkjamies/trapeze/navigation/TrapezeNavigationDirection;

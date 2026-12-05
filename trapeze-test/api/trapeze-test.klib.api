@@ -49,6 +49,19 @@ sealed interface com.jkjamies.trapeze.test/NavigationEvent { // com.jkjamies.tra
         final fun toString(): kotlin/String // com.jkjamies.trapeze.test/NavigationEvent.PopWithResult.toString|toString(){}[0]
     }
 
+    final class ResetRoot : com.jkjamies.trapeze.test/NavigationEvent { // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot|null[0]
+        constructor <init>(kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen>) // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot.<init>|<init>(kotlin.collections.List<com.jkjamies.trapeze.TrapezeScreen>){}[0]
+
+        final val screens // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot.screens|{}screens[0]
+            final fun <get-screens>(): kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen> // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot.screens.<get-screens>|<get-screens>(){}[0]
+
+        final fun component1(): kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen> // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot.component1|component1(){}[0]
+        final fun copy(kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen> = ...): com.jkjamies.trapeze.test/NavigationEvent.ResetRoot // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot.copy|copy(kotlin.collections.List<com.jkjamies.trapeze.TrapezeScreen>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.jkjamies.trapeze.test/NavigationEvent.ResetRoot.toString|toString(){}[0]
+    }
+
     final object Pop : com.jkjamies.trapeze.test/NavigationEvent { // com.jkjamies.trapeze.test/NavigationEvent.Pop|null[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // com.jkjamies.trapeze.test/NavigationEvent.Pop.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.jkjamies.trapeze.test/NavigationEvent.Pop.hashCode|hashCode(){}[0]
@@ -116,12 +129,14 @@ final class com.jkjamies.trapeze.test/FakeTrapezeNavigator : com.jkjamies.trapez
     final fun pop() // com.jkjamies.trapeze.test/FakeTrapezeNavigator.pop|pop(){}[0]
     final fun popTo(com.jkjamies.trapeze/TrapezeScreen): kotlin/Boolean // com.jkjamies.trapeze.test/FakeTrapezeNavigator.popTo|popTo(com.jkjamies.trapeze.TrapezeScreen){}[0]
     final fun popToRoot() // com.jkjamies.trapeze.test/FakeTrapezeNavigator.popToRoot|popToRoot(){}[0]
+    final fun resetRoot(kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen>) // com.jkjamies.trapeze.test/FakeTrapezeNavigator.resetRoot|resetRoot(kotlin.collections.List<com.jkjamies.trapeze.TrapezeScreen>){}[0]
     final suspend fun awaitEvent(): com.jkjamies.trapeze.test/NavigationEvent // com.jkjamies.trapeze.test/FakeTrapezeNavigator.awaitEvent|awaitEvent(){}[0]
     final suspend fun awaitNavigate(): com.jkjamies.trapeze/TrapezeScreen // com.jkjamies.trapeze.test/FakeTrapezeNavigator.awaitNavigate|awaitNavigate(){}[0]
     final suspend fun awaitPop() // com.jkjamies.trapeze.test/FakeTrapezeNavigator.awaitPop|awaitPop(){}[0]
     final suspend fun awaitPopTo(): com.jkjamies.trapeze/TrapezeScreen // com.jkjamies.trapeze.test/FakeTrapezeNavigator.awaitPopTo|awaitPopTo(){}[0]
     final suspend fun awaitPopToRoot() // com.jkjamies.trapeze.test/FakeTrapezeNavigator.awaitPopToRoot|awaitPopToRoot(){}[0]
     final suspend fun awaitPopWithResult(): kotlin/Pair<kotlin/String, com.jkjamies.trapeze/TrapezeNavigationResult> // com.jkjamies.trapeze.test/FakeTrapezeNavigator.awaitPopWithResult|awaitPopWithResult(){}[0]
+    final suspend fun awaitResetRoot(): kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen> // com.jkjamies.trapeze.test/FakeTrapezeNavigator.awaitResetRoot|awaitResetRoot(){}[0]
 }
 
 final val com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_FakeTrapezeNavigator$stableprop // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_FakeTrapezeNavigator$stableprop|#static{}com_jkjamies_trapeze_test_FakeTrapezeNavigator$stableprop[0]
@@ -130,6 +145,7 @@ final val com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_Po
 final val com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopTo$stableprop // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopTo$stableprop|#static{}com_jkjamies_trapeze_test_NavigationEvent_PopTo$stableprop[0]
 final val com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopToRoot$stableprop // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopToRoot$stableprop|#static{}com_jkjamies_trapeze_test_NavigationEvent_PopToRoot$stableprop[0]
 final val com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopWithResult$stableprop // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopWithResult$stableprop|#static{}com_jkjamies_trapeze_test_NavigationEvent_PopWithResult$stableprop[0]
+final val com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_ResetRoot$stableprop // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_ResetRoot$stableprop|#static{}com_jkjamies_trapeze_test_NavigationEvent_ResetRoot$stableprop[0]
 final val com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_TestEventSink$stableprop // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_TestEventSink$stableprop|#static{}com_jkjamies_trapeze_test_TestEventSink$stableprop[0]
 final val com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_TrapezeReceiveTurbine$stableprop // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_TrapezeReceiveTurbine$stableprop|#static{}com_jkjamies_trapeze_test_TrapezeReceiveTurbine$stableprop[0]
 
@@ -139,6 +155,7 @@ final fun com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_Po
 final fun com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopTo$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopTo$stableprop_getter|com_jkjamies_trapeze_test_NavigationEvent_PopTo$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopToRoot$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopToRoot$stableprop_getter|com_jkjamies_trapeze_test_NavigationEvent_PopToRoot$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopWithResult$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_PopWithResult$stableprop_getter|com_jkjamies_trapeze_test_NavigationEvent_PopWithResult$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_ResetRoot$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_NavigationEvent_ResetRoot$stableprop_getter|com_jkjamies_trapeze_test_NavigationEvent_ResetRoot$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_TestEventSink$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_TestEventSink$stableprop_getter|com_jkjamies_trapeze_test_TestEventSink$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_TrapezeReceiveTurbine$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.test/com_jkjamies_trapeze_test_TrapezeReceiveTurbine$stableprop_getter|com_jkjamies_trapeze_test_TrapezeReceiveTurbine$stableprop_getter(){}[0]
 final suspend fun <#A: com.jkjamies.trapeze/TrapezeScreen, #B: com.jkjamies.trapeze/TrapezeState, #C: com.jkjamies.trapeze/TrapezeEvent> (com.jkjamies.trapeze/TrapezeStateHolder<#A, #B, #C>).com.jkjamies.trapeze.test/test(kotlin.coroutines/SuspendFunction1<com.jkjamies.trapeze.test/TrapezeReceiveTurbine<#B>, kotlin/Unit>) // com.jkjamies.trapeze.test/test|test@com.jkjamies.trapeze.TrapezeStateHolder<0:0,0:1,0:2>(kotlin.coroutines.SuspendFunction1<com.jkjamies.trapeze.test.TrapezeReceiveTurbine<0:1>,kotlin.Unit>){0§<com.jkjamies.trapeze.TrapezeScreen>;1§<com.jkjamies.trapeze.TrapezeState>;2§<com.jkjamies.trapeze.TrapezeEvent>}[0]
