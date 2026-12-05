@@ -86,6 +86,12 @@ public class FakeTrapezeNavigator(
         return popToReturns
     }
 
+    override fun resetRoot(screens: List<TrapezeScreen>) {
+        val event = NavigationEvent.ResetRoot(screens.toList())
+        _events.add(event)
+        turbine.add(event)
+    }
+
     /** Awaits the next [NavigationEvent] of any type. */
     public suspend fun awaitEvent(): NavigationEvent = turbine.awaitItem()
 
@@ -110,6 +116,10 @@ public class FakeTrapezeNavigator(
 
     /** Awaits the next [NavigationEvent.PopTo] and returns the target screen. */
     public suspend fun awaitPopTo(): TrapezeScreen = (turbine.awaitItem() as NavigationEvent.PopTo).screen
+
+    /** Awaits the next [NavigationEvent.ResetRoot] and returns the new stack screens. */
+    public suspend fun awaitResetRoot(): List<TrapezeScreen> =
+        (turbine.awaitItem() as NavigationEvent.ResetRoot).screens
 
     /** Asserts that no events have been emitted to the turbine. */
     public fun expectNoEvents() {

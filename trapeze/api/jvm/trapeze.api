@@ -82,6 +82,7 @@ public abstract interface class com/jkjamies/trapeze/TrapezeNavigator {
 	public abstract fun popTo (Lcom/jkjamies/trapeze/TrapezeScreen;)Z
 	public abstract fun popToRoot ()V
 	public abstract fun popWithResult (Ljava/lang/String;Lcom/jkjamies/trapeze/TrapezeNavigationResult;)V
+	public abstract fun resetRoot (Ljava/util/List;)V
 }
 
 public abstract interface class com/jkjamies/trapeze/TrapezeScreen {

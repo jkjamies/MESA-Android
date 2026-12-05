@@ -17,6 +17,35 @@ final enum class com.jkjamies.trapeze.navigation/TrapezeNavigationDirection : ko
     final fun values(): kotlin/Array<com.jkjamies.trapeze.navigation/TrapezeNavigationDirection> // com.jkjamies.trapeze.navigation/TrapezeNavigationDirection.values|values#static(){}[0]
 }
 
+abstract interface com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute|null[0]
+    abstract val pattern // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute.pattern|{}pattern[0]
+        abstract fun <get-pattern>(): kotlin/String // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute.pattern.<get-pattern>|<get-pattern>(){}[0]
+
+    abstract fun resolve(com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute.resolve|resolve(com.jkjamies.trapeze.navigation.TrapezeDeepLinkMatch){}[0]
+}
+
+sealed interface com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget|null[0]
+    final class Stack : com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack|null[0]
+        constructor <init>(kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen>, kotlin/Boolean = ...) // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.<init>|<init>(kotlin.collections.List<com.jkjamies.trapeze.TrapezeScreen>;kotlin.Boolean){}[0]
+
+        final val append // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.append|{}append[0]
+            final fun <get-append>(): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.append.<get-append>|<get-append>(){}[0]
+        final val screens // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.screens|{}screens[0]
+            final fun <get-screens>(): kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen> // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.screens.<get-screens>|<get-screens>(){}[0]
+
+        final fun component1(): kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen> // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.component1|component1(){}[0]
+        final fun component2(): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.component2|component2(){}[0]
+        final fun copy(kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen> = ..., kotlin/Boolean = ...): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.copy|copy(kotlin.collections.List<com.jkjamies.trapeze.TrapezeScreen>;kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Companion|null[0]
+        final fun stack(kotlin/Array<out com.jkjamies.trapeze/TrapezeScreen>..., kotlin/Boolean = ...): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Stack // com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget.Companion.stack|stack(kotlin.Array<out|com.jkjamies.trapeze.TrapezeScreen>...;kotlin.Boolean){}[0]
+    }
+}
+
 final class com.jkjamies.trapeze.navigation/TrapezeBackStack { // com.jkjamies.trapeze.navigation/TrapezeBackStack|null[0]
     final val current // com.jkjamies.trapeze.navigation/TrapezeBackStack.current|{}current[0]
         final fun <get-current>(): com.jkjamies.trapeze/TrapezeScreen // com.jkjamies.trapeze.navigation/TrapezeBackStack.current.<get-current>|<get-current>(){}[0]
@@ -43,6 +72,35 @@ final class com.jkjamies.trapeze.navigation/TrapezeBackStackEntry { // com.jkjam
     final fun toString(): kotlin/String // com.jkjamies.trapeze.navigation/TrapezeBackStackEntry.toString|toString(){}[0]
 }
 
+final class com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch|null[0]
+    final val remainingPath // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.remainingPath|{}remainingPath[0]
+        final fun <get-remainingPath>(): kotlin.collections/List<kotlin/String> // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.remainingPath.<get-remainingPath>|<get-remainingPath>(){}[0]
+
+    final fun boolParam(kotlin/String): kotlin/Boolean? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.boolParam|boolParam(kotlin.String){}[0]
+    final fun intParam(kotlin/String): kotlin/Int? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.intParam|intParam(kotlin.String){}[0]
+    final fun intQuery(kotlin/String): kotlin/Int? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.intQuery|intQuery(kotlin.String){}[0]
+    final fun longParam(kotlin/String): kotlin/Long? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.longParam|longParam(kotlin.String){}[0]
+    final fun param(kotlin/String): kotlin/String? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.param|param(kotlin.String){}[0]
+    final fun query(kotlin/String): kotlin/String? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.query|query(kotlin.String){}[0]
+    final fun queryValues(kotlin/String): kotlin.collections/List<kotlin/String> // com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch.queryValues|queryValues(kotlin.String){}[0]
+}
+
+final class com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter|null[0]
+    final fun handle(kotlin/String, com.jkjamies.trapeze/TrapezeNavigator): kotlin/Boolean // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.handle|handle(kotlin.String;com.jkjamies.trapeze.TrapezeNavigator){}[0]
+    final fun resolve(kotlin/String): com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget? // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.resolve|resolve(kotlin.String){}[0]
+
+    final class Builder { // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder|null[0]
+        constructor <init>() // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder.<init>|<init>(){}[0]
+
+        final fun allowHosts(kotlin/Array<out kotlin/String>...): com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder.allowHosts|allowHosts(kotlin.Array<out|kotlin.String>...){}[0]
+        final fun allowSchemes(kotlin/Array<out kotlin/String>...): com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder.allowSchemes|allowSchemes(kotlin.Array<out|kotlin.String>...){}[0]
+        final fun build(): com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder.build|build(){}[0]
+        final fun route(com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute): com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder.route|route(com.jkjamies.trapeze.navigation.TrapezeDeepLinkRoute){}[0]
+        final fun route(kotlin/String, kotlin/Function1<com.jkjamies.trapeze.navigation/TrapezeDeepLinkMatch, com.jkjamies.trapeze.navigation/TrapezeDeepLinkTarget?>): com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder.route|route(kotlin.String;kotlin.Function1<com.jkjamies.trapeze.navigation.TrapezeDeepLinkMatch,com.jkjamies.trapeze.navigation.TrapezeDeepLinkTarget?>){}[0]
+        final fun routes(kotlin.collections/Iterable<com.jkjamies.trapeze.navigation/TrapezeDeepLinkRoute>): com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder.routes|routes(kotlin.collections.Iterable<com.jkjamies.trapeze.navigation.TrapezeDeepLinkRoute>){}[0]
+    }
+}
+
 final object com.jkjamies.trapeze.navigation/TrapezeTransitions { // com.jkjamies.trapeze.navigation/TrapezeTransitions|null[0]
     final val Fade // com.jkjamies.trapeze.navigation/TrapezeTransitions.Fade|{}Fade[0]
         final fun <get-Fade>(): kotlin/Function2<androidx.compose.animation/AnimatedContentTransitionScope<com.jkjamies.trapeze.navigation/TrapezeBackStackEntry>, com.jkjamies.trapeze.navigation/TrapezeNavigationDirection, androidx.compose.animation/ContentTransform> // com.jkjamies.trapeze.navigation/TrapezeTransitions.Fade.<get-Fade>|<get-Fade>(){}[0]
@@ -58,14 +116,31 @@ final val com.jkjamies.trapeze.navigation/LocalTrapezeBackStackEntry // com.jkja
     final fun <get-LocalTrapezeBackStackEntry>(): androidx.compose.runtime/ProvidableCompositionLocal<com.jkjamies.trapeze.navigation/TrapezeBackStackEntry> // com.jkjamies.trapeze.navigation/LocalTrapezeBackStackEntry.<get-LocalTrapezeBackStackEntry>|<get-LocalTrapezeBackStackEntry>(){}[0]
 final val com.jkjamies.trapeze.navigation/LocalTrapezeNavigator // com.jkjamies.trapeze.navigation/LocalTrapezeNavigator|{}LocalTrapezeNavigator[0]
     final fun <get-LocalTrapezeNavigator>(): androidx.compose.runtime/ProvidableCompositionLocal<com.jkjamies.trapeze/TrapezeNavigator> // com.jkjamies.trapeze.navigation/LocalTrapezeNavigator.<get-LocalTrapezeNavigator>|<get-LocalTrapezeNavigator>(){}[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Literal$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Literal$stableprop|#static{}com_jkjamies_trapeze_navigation_PathSegment_Literal$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Param$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Param$stableprop|#static{}com_jkjamies_trapeze_navigation_PathSegment_Param$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Rest$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Rest$stableprop|#static{}com_jkjamies_trapeze_navigation_PathSegment_Rest$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Wildcard$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Wildcard$stableprop|#static{}com_jkjamies_trapeze_navigation_PathSegment_Wildcard$stableprop[0]
 final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeBackStack$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeBackStack$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeBackStack$stableprop[0]
 final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeBackStackEntry$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeBackStackEntry$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeBackStackEntry$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkMatch$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkMatch$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeDeepLinkMatch$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop[0]
+final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop[0]
 final val com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop|#static{}com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop[0]
 
 final fun com.jkjamies.trapeze.navigation/NavigableTrapezeContent(com.jkjamies.trapeze/TrapezeNavigator, com.jkjamies.trapeze.navigation/TrapezeBackStack, androidx.compose.ui/Modifier?, com.jkjamies.trapeze/Trapeze?, kotlin/Boolean, kotlin/Function2<androidx.compose.animation/AnimatedContentTransitionScope<com.jkjamies.trapeze.navigation/TrapezeBackStackEntry>, com.jkjamies.trapeze.navigation/TrapezeNavigationDirection, androidx.compose.animation/ContentTransform>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.jkjamies.trapeze.navigation/NavigableTrapezeContent|NavigableTrapezeContent(com.jkjamies.trapeze.TrapezeNavigator;com.jkjamies.trapeze.navigation.TrapezeBackStack;androidx.compose.ui.Modifier?;com.jkjamies.trapeze.Trapeze?;kotlin.Boolean;kotlin.Function2<androidx.compose.animation.AnimatedContentTransitionScope<com.jkjamies.trapeze.navigation.TrapezeBackStackEntry>,com.jkjamies.trapeze.navigation.TrapezeNavigationDirection,androidx.compose.animation.ContentTransform>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.jkjamies.trapeze.navigation/NavigationResultEffect(kotlin/String, com.jkjamies.trapeze.navigation/TrapezeBackStack?, com.jkjamies.trapeze.navigation/TrapezeBackStackEntry?, kotlin/Function1<com.jkjamies.trapeze/TrapezeNavigationResult, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.jkjamies.trapeze.navigation/NavigationResultEffect|NavigationResultEffect(kotlin.String;com.jkjamies.trapeze.navigation.TrapezeBackStack?;com.jkjamies.trapeze.navigation.TrapezeBackStackEntry?;kotlin.Function1<com.jkjamies.trapeze.TrapezeNavigationResult,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter(kotlin/Function1<com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter.Builder, kotlin/Unit>): com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter // com.jkjamies.trapeze.navigation/TrapezeDeepLinkRouter|TrapezeDeepLinkRouter(kotlin.Function1<com.jkjamies.trapeze.navigation.TrapezeDeepLinkRouter.Builder,kotlin.Unit>){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Literal$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Literal$stableprop_getter|com_jkjamies_trapeze_navigation_PathSegment_Literal$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Param$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Param$stableprop_getter|com_jkjamies_trapeze_navigation_PathSegment_Param$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Rest$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Rest$stableprop_getter|com_jkjamies_trapeze_navigation_PathSegment_Rest$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Wildcard$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_PathSegment_Wildcard$stableprop_getter|com_jkjamies_trapeze_navigation_PathSegment_Wildcard$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeBackStack$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeBackStack$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeBackStack$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeBackStackEntry$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeBackStackEntry$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeBackStackEntry$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkMatch$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkMatch$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeDeepLinkMatch$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeDeepLinkRouter_Builder$stableprop_getter(){}[0]
+final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeDeepLinkTarget_Stack$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop_getter(): kotlin/Int // com.jkjamies.trapeze.navigation/com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop_getter|com_jkjamies_trapeze_navigation_TrapezeTransitions$stableprop_getter(){}[0]
 final fun com.jkjamies.trapeze.navigation/rememberNavigationResult(kotlin/String, com.jkjamies.trapeze.navigation/TrapezeBackStack?, com.jkjamies.trapeze.navigation/TrapezeBackStackEntry?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.jkjamies.trapeze/TrapezeNavigationResult? // com.jkjamies.trapeze.navigation/rememberNavigationResult|rememberNavigationResult(kotlin.String;com.jkjamies.trapeze.navigation.TrapezeBackStack?;com.jkjamies.trapeze.navigation.TrapezeBackStackEntry?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.jkjamies.trapeze.navigation/rememberSaveableBackStack(com.jkjamies.trapeze/TrapezeScreen, androidx.compose.runtime/Composer?, kotlin/Int): com.jkjamies.trapeze.navigation/TrapezeBackStack // com.jkjamies.trapeze.navigation/rememberSaveableBackStack|rememberSaveableBackStack(com.jkjamies.trapeze.TrapezeScreen;androidx.compose.runtime.Composer?;kotlin.Int){}[0]

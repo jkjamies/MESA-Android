@@ -198,6 +198,24 @@ class FooStateHolder @AssistedInject constructor(
 | `rememberNavigationResult(key)` | Composable returning the latest result for a key (latched until the screen leaves composition) |
 | `NavigationResultEffect(key) { }` | Composable that invokes a callback once per delivered result |
 | `TrapezeNavigationResult` | Marker interface (`Parcelable` on Android via `expect/actual`, plain interface on other platforms) |
+| `TrapezeDeepLinkRouter` | Pre-compiled, zero-regex path-segment deep link router (`literal > {param} / :param > * > **`) with scheme/host allowlists and `TrapezeDeepLinkRoute` DI modularity |
+| `Intent.toDeepLinkUrl()` | Android-only `Intent` bridge (`ACTION_VIEW` + `dataString`) |
+
+### Deep Linking
+
+Build `TrapezeDeepLinkRouter` once at startup (or inject `@Multibinds Set<TrapezeDeepLinkRoute>`) and call `router.handle(url, navigator)` (which calls `navigator.resetRoot(screens)` for synthetic backstacks, preserving root entry identity when the root screen is unchanged and pruning removed entries' results):
+
+```kotlin
+val deepLinks = TrapezeDeepLinkRouter {
+    allowSchemes("mesa", "https")
+    allowHosts("mesa.app")
+    route("counter") { TrapezeDeepLinkTarget.stack(CounterScreen(0)) }
+    route("summary/{value}") { match ->
+        val value = match.intParam("value") ?: return@route null
+        TrapezeDeepLinkTarget.stack(CounterScreen(0), SummaryScreen(value))
+    }
+}
+```
 
 ### Usage Pattern
 ```kotlin

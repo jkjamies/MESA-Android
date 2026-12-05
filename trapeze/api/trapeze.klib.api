@@ -22,6 +22,7 @@ abstract interface com.jkjamies.trapeze/TrapezeNavigator { // com.jkjamies.trape
     abstract fun pop() // com.jkjamies.trapeze/TrapezeNavigator.pop|pop(){}[0]
     abstract fun popTo(com.jkjamies.trapeze/TrapezeScreen): kotlin/Boolean // com.jkjamies.trapeze/TrapezeNavigator.popTo|popTo(com.jkjamies.trapeze.TrapezeScreen){}[0]
     abstract fun popToRoot() // com.jkjamies.trapeze/TrapezeNavigator.popToRoot|popToRoot(){}[0]
+    abstract fun resetRoot(kotlin.collections/List<com.jkjamies.trapeze/TrapezeScreen>) // com.jkjamies.trapeze/TrapezeNavigator.resetRoot|resetRoot(kotlin.collections.List<com.jkjamies.trapeze.TrapezeScreen>){}[0]
 }
 
 abstract interface com.jkjamies.trapeze/TrapezeScreen // com.jkjamies.trapeze/TrapezeScreen|null[0]

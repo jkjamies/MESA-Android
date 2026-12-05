@@ -44,7 +44,12 @@ public sealed interface NavigationEvent {
     public data object PopToRoot : NavigationEvent
 
     /**
-     * Records a [TrapezeNavigator.popTo] call.
+     * Records a `TrapezeNavigator.popTo` call.
      */
     public data class PopTo(val screen: TrapezeScreen) : NavigationEvent
+
+    /**
+     * Records a `TrapezeNavigator.resetRoot` call.
+     */
+    public data class ResetRoot(val screens: List<TrapezeScreen>) : NavigationEvent
 }

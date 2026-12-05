@@ -27,7 +27,7 @@ Platform-specific concerns like `Parcelable` are handled via `expect/actual` dec
 | Library | Artifact | Purpose | Key Components |
 |---------|----------|---------|----------------|
 | **Trapeze** | `com.jkjamies:trapeze` | Core architecture | `TrapezeStateHolder`, `TrapezeState`, `TrapezeScreen`, `TrapezeEvent`, `TrapezeContent`, `Trapeze`, `TrapezeCompositionLocals`, `TrapezeMessage`, `TrapezeMessageManager`, `TrapezeNavigationResult` |
-| **Trapeze Navigation** | `com.jkjamies:trapeze-navigation` | Navigation layer | `NavigableTrapezeContent`, `TrapezeBackStack`, `TrapezeNavigator`, `LocalTrapezeNavigator`, `LocalTrapezeBackStack`, `LocalTrapezeBackStackEntry`, `rememberNavigationResult`, `NavigationResultEffect`, `TrapezeTransitions` |
+| **Trapeze Navigation** | `com.jkjamies:trapeze-navigation` | Navigation layer | `NavigableTrapezeContent`, `TrapezeBackStack`, `TrapezeNavigator`, `LocalTrapezeNavigator`, `LocalTrapezeBackStack`, `LocalTrapezeBackStackEntry`, `rememberNavigationResult`, `NavigationResultEffect`, `TrapezeTransitions`, `TrapezeDeepLinkRouter` |
 | **Strata** | `com.jkjamies:strata` | Business logic | `StrataInteractor`, `StrataSubjectInteractor`, `StrataResult`, `strataLaunch` |
 | **Trapeze Test** | `com.jkjamies:trapeze-test` | Test utilities | `TrapezeStateHolder.test`, `FakeTrapezeNavigator`, `TestEventSink`, `TrapezeReceiveTurbine`, `NavigationEvent` |
 | **MESA BOM** | `com.jkjamies:mesa-bom` | Bill of Materials | Aligns versions of all MESA libraries |
@@ -317,7 +317,33 @@ interface TrapezeNavigator {
     fun <R : TrapezeNavigationResult> popWithResult(key: String, result: R)
     fun popToRoot()
     fun popTo(screen: TrapezeScreen): Boolean
+    fun resetRoot(screens: List<TrapezeScreen>)
 }
+```
+
+### Deep Linking
+
+Configure a pre-compiled `TrapezeDeepLinkRouter` once (for example, in your DI graph) and handle incoming URLs via `router.handle(rawUrl, navigator)`:
+
+```kotlin
+val deepLinks = TrapezeDeepLinkRouter {
+    allowSchemes("mesa", "https")
+    allowHosts("mesa.app")
+
+    route("counter") { TrapezeDeepLinkTarget.stack(CounterScreen(0)) }
+    route("summary/{value}") { match ->
+        val value = match.intParam("value") ?: return@route null
+        TrapezeDeepLinkTarget.stack(CounterScreen(0), SummaryScreen(value))
+    }
+}
+```
+
+Routes compile once into zero-regex path-segment matchers (`literal > {param} / :param > * > **`) and enforce scheme/host allowlists before matching. For non-`http`/`https` custom schemes (such as `mesa://summary/42`), the URL authority is automatically treated as the first path segment so a single template handles both custom schemes and App Links. Modular features can contribute `TrapezeDeepLinkRoute` implementations via DI multibindings.
+
+On Android, extract URLs from an `Intent` with `intent.toDeepLinkUrl()`. Try it in the sample app:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "mesa://summary/42"
 ```
 
 ### Back Handling

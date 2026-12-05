@@ -40,6 +40,12 @@ kotlin {
             // Supplies the BackHandler actual. Internal to this module, so `implementation`.
             implementation(libs.androidx.activity.compose)
         }
+        jvmTest.dependencies {
+            implementation(project(":trapeze-test"))
+            implementation(libs.kotest.runner.junit5)
+            implementation(libs.kotest.assertions.core)
+            implementation(libs.kotlinx.coroutines.test)
+        }
         getByName("androidDeviceTest") {
             dependencies {
                 implementation(libs.androidx.compose.ui.test.junit4)

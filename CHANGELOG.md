@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Declarative path-segment deep linking (`trapeze-navigation`, `trapeze`, `trapeze-test`).** Added
+  `TrapezeNavigator.resetRoot(screens)` for synthetic backstacks (preserving root entry identity
+  when unchanged and pruning removed entries' results), pre-compiled zero-regex
+  `TrapezeDeepLinkRouter` / `TrapezeDeepLinkMatch` / `TrapezeDeepLinkTarget` / `TrapezeDeepLinkRoute`
+  with scheme/host allowlisting and deterministic specificity ordering
+  (`literal > {param} / :param > * > **`), Android `Intent.toDeepLinkUrl()`, `NavigationEvent.ResetRoot`
+  + `FakeTrapezeNavigator.awaitResetRoot()`, and working `mesa://` deep link routes in the sample `app`.
 - **Generated API documentation (Dokka → GitHub Pages).** Added Dokka `2.3.0` (Gradle plugin v2)
   to `mesa.kmp.library` with root multi-module aggregation (`:trapeze`, `:trapeze-navigation`,
   `:strata`, `:trapeze-test`) via `./gradlew :dokkaGeneratePublicationHtml` and
