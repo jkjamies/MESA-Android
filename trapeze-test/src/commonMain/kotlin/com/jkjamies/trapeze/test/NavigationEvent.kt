@@ -17,6 +17,7 @@
 package com.jkjamies.trapeze.test
 
 import com.jkjamies.trapeze.TrapezeNavigationResult
+import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.TrapezeScreen
 
 /**
@@ -24,22 +25,22 @@ import com.jkjamies.trapeze.TrapezeScreen
  */
 public sealed interface NavigationEvent {
     /**
-     * Records a [TrapezeNavigator.navigate] call.
+     * Records a `TrapezeNavigator.navigate` call.
      */
     public data class Navigate(val screen: TrapezeScreen) : NavigationEvent
 
     /**
-     * Records a [TrapezeNavigator.pop] call.
+     * Records a `TrapezeNavigator.pop` call.
      */
     public data object Pop : NavigationEvent
 
     /**
-     * Records a [TrapezeNavigator.popWithResult] call.
+     * Records a `TrapezeNavigator.popWithResult` call.
      */
     public data class PopWithResult(val key: String, val result: TrapezeNavigationResult) : NavigationEvent
 
     /**
-     * Records a [TrapezeNavigator.popToRoot] call.
+     * Records a `TrapezeNavigator.popToRoot` call.
      */
     public data object PopToRoot : NavigationEvent
 
@@ -52,4 +53,13 @@ public sealed interface NavigationEvent {
      * Records a `TrapezeNavigator.resetRoot` call.
      */
     public data class ResetRoot(val screens: List<TrapezeScreen>) : NavigationEvent
+
+    /**
+     * Records a `TrapezeNavigator.present` call.
+     */
+    public data class Present(
+        val screen: TrapezeScreen,
+        val style: TrapezePresentationStyle,
+        val withNavigationStack: Boolean,
+    ) : NavigationEvent
 }

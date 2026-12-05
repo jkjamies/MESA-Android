@@ -24,32 +24,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.jkjamies.trapeze.TrapezeNavigationResult
+import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.TrapezeScreen
 
 private const val KEY_SCREENS = "screens"
 private const val KEY_IDS = "ids"
 private const val KEY_RESULTS = "results"
+private const val KEY_OVERLAYS = "overlays"
+private const val KEY_OVERLAY_ID = "overlay_id"
+private const val KEY_OVERLAY_PRESENTING_ID = "overlay_presenting_id"
+private const val KEY_OVERLAY_WITH_NAV_STACK = "overlay_with_nav_stack"
+private const val KEY_OVERLAY_STYLE_KIND = "overlay_style_kind"
+private const val KEY_OVERLAY_DISMISS_SCRIM = "overlay_dismiss_scrim"
+private const val KEY_OVERLAY_DISMISS_BACK = "overlay_dismiss_back"
+private const val KEY_OVERLAY_BACKSTACK = "overlay_backstack"
+private const val STYLE_SHEET = "sheet"
+private const val STYLE_COVER = "cover"
+private const val STYLE_DIALOG = "dialog"
 
 /**
  * Saver for [TrapezeBackStack] to persist across configuration changes and process death.
  *
- * Screens and entry ids are stored as parallel lists so an entry keeps its identity — and with
- * it its saved UI state and pending results — across process death.
+ * Screens, entry ids, pending results, and presented overlays (including modal sub-stacks) are
+ * stored in the bundle so every visit keeps its identity and state across process death.
  */
 public fun TrapezeBackStack.Companion.saver(): Saver<TrapezeBackStack, *> = Saver(
     save = { backStack -> saveBackStack(backStack) },
-    restore = { bundle ->
-        val entries = restoreEntries(bundle)
-        if (entries.isEmpty()) return@Saver null
-
-        val backStack = TrapezeBackStack(entries.first().screen)
-        backStack.restore(entries)
-
-        bundle.getBundle(KEY_RESULTS)?.let { resultsBundle ->
-            backStack.restoreResults(restoreResults(resultsBundle, entries))
-        }
-        backStack
-    },
+    restore = { bundle -> restoreBackStack(bundle) },
 )
 
 private fun saveBackStack(backStack: TrapezeBackStack): Bundle {
@@ -65,7 +66,85 @@ private fun saveBackStack(backStack: TrapezeBackStack): Bundle {
         resultsBundle.putBundle(entryId, entryBundle)
     }
     bundle.putBundle(KEY_RESULTS, resultsBundle)
+
+    val overlays = backStack.overlays
+    if (overlays.isNotEmpty()) {
+        val overlayBundles = ArrayList<Bundle>(overlays.size)
+        overlays.forEach { overlay -> overlayBundles.add(saveOverlay(overlay)) }
+        bundle.putParcelableArrayList(KEY_OVERLAYS, overlayBundles)
+    }
     return bundle
+}
+
+private fun restoreBackStack(bundle: Bundle): TrapezeBackStack? {
+    val entries = restoreEntries(bundle)
+    if (entries.isEmpty()) return null
+
+    val backStack = TrapezeBackStack(entries.first().screen)
+    backStack.restore(entries)
+
+    bundle.getBundle(KEY_RESULTS)?.let { resultsBundle ->
+        backStack.restoreResults(restoreResults(resultsBundle, entries))
+    }
+
+    bundle.parcelableArrayList(KEY_OVERLAYS)?.let { rawOverlays ->
+        val restored = rawOverlays.mapNotNull { parcelable ->
+            (parcelable as? Bundle)?.let(::restoreOverlay)
+        }
+        if (restored.isNotEmpty()) {
+            backStack.restoreOverlays(restored)
+        }
+    }
+    return backStack
+}
+
+private fun saveOverlay(overlay: TrapezeOverlayEntry): Bundle = Bundle().apply {
+    putString(KEY_OVERLAY_ID, overlay.id)
+    putString(KEY_OVERLAY_PRESENTING_ID, overlay.presentingEntryId)
+    putBoolean(KEY_OVERLAY_WITH_NAV_STACK, overlay.withNavigationStack)
+    when (val style = overlay.style) {
+        is TrapezePresentationStyle.Sheet -> {
+            putString(KEY_OVERLAY_STYLE_KIND, STYLE_SHEET)
+            putBoolean(KEY_OVERLAY_DISMISS_SCRIM, style.dismissOnScrimClick)
+        }
+
+        TrapezePresentationStyle.FullScreenCover -> {
+            putString(KEY_OVERLAY_STYLE_KIND, STYLE_COVER)
+        }
+
+        is TrapezePresentationStyle.Dialog -> {
+            putString(KEY_OVERLAY_STYLE_KIND, STYLE_DIALOG)
+            putBoolean(KEY_OVERLAY_DISMISS_BACK, style.dismissOnBackPress)
+            putBoolean(KEY_OVERLAY_DISMISS_SCRIM, style.dismissOnClickOutside)
+        }
+    }
+    putBundle(KEY_OVERLAY_BACKSTACK, saveBackStack(overlay.backStack))
+}
+
+private fun restoreOverlay(bundle: Bundle): TrapezeOverlayEntry? {
+    val id = bundle.getString(KEY_OVERLAY_ID) ?: return null
+    val presentingId = bundle.getString(KEY_OVERLAY_PRESENTING_ID) ?: return null
+    val childBundle = bundle.getBundle(KEY_OVERLAY_BACKSTACK) ?: return null
+    val childBackStack = restoreBackStack(childBundle) ?: return null
+    val style = when (bundle.getString(KEY_OVERLAY_STYLE_KIND)) {
+        STYLE_COVER -> TrapezePresentationStyle.FullScreenCover
+
+        STYLE_DIALOG -> TrapezePresentationStyle.Dialog(
+            dismissOnBackPress = bundle.getBoolean(KEY_OVERLAY_DISMISS_BACK, true),
+            dismissOnClickOutside = bundle.getBoolean(KEY_OVERLAY_DISMISS_SCRIM, true),
+        )
+
+        else -> TrapezePresentationStyle.Sheet(
+            dismissOnScrimClick = bundle.getBoolean(KEY_OVERLAY_DISMISS_SCRIM, true),
+        )
+    }
+    return TrapezeOverlayEntry(
+        id = id,
+        style = style,
+        withNavigationStack = bundle.getBoolean(KEY_OVERLAY_WITH_NAV_STACK, false),
+        presentingEntryId = presentingId,
+        backStack = childBackStack,
+    )
 }
 
 private fun restoreEntries(bundle: Bundle): List<TrapezeBackStackEntry> {

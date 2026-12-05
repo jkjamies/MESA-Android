@@ -19,6 +19,7 @@ package com.jkjamies.trapeze.test
 import app.cash.turbine.Turbine
 import com.jkjamies.trapeze.TrapezeNavigationResult
 import com.jkjamies.trapeze.TrapezeNavigator
+import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.TrapezeScreen
 
 /**
@@ -40,6 +41,10 @@ public class FakeTrapezeNavigator(
     /** All screens passed to [navigate], in order. */
     public val navigatedScreens: List<TrapezeScreen>
         get() = _events.filterIsInstance<NavigationEvent.Navigate>().map { it.screen }
+
+    /** All screens passed to [present], in order. */
+    public val presentedScreens: List<TrapezeScreen>
+        get() = _events.filterIsInstance<NavigationEvent.Present>().map { it.screen }
 
     /** Number of times [pop], [popWithResult], [popToRoot], or [popTo] was called. */
     public val popCount: Int
@@ -92,6 +97,12 @@ public class FakeTrapezeNavigator(
         turbine.add(event)
     }
 
+    override fun present(screen: TrapezeScreen, style: TrapezePresentationStyle, withNavigationStack: Boolean) {
+        val event = NavigationEvent.Present(screen, style, withNavigationStack)
+        _events.add(event)
+        turbine.add(event)
+    }
+
     /** Awaits the next [NavigationEvent] of any type. */
     public suspend fun awaitEvent(): NavigationEvent = turbine.awaitItem()
 
@@ -120,6 +131,9 @@ public class FakeTrapezeNavigator(
     /** Awaits the next [NavigationEvent.ResetRoot] and returns the new stack screens. */
     public suspend fun awaitResetRoot(): List<TrapezeScreen> =
         (turbine.awaitItem() as NavigationEvent.ResetRoot).screens
+
+    /** Awaits the next [NavigationEvent.Present] event. */
+    public suspend fun awaitPresent(): NavigationEvent.Present = turbine.awaitItem() as NavigationEvent.Present
 
     /** Asserts that no events have been emitted to the turbine. */
     public fun expectNoEvents() {

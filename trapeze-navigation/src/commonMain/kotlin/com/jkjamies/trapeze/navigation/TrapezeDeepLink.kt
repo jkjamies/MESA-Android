@@ -17,6 +17,7 @@
 package com.jkjamies.trapeze.navigation
 
 import com.jkjamies.trapeze.TrapezeNavigator
+import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.TrapezeScreen
 
 /**
@@ -64,10 +65,26 @@ public sealed interface TrapezeDeepLinkTarget {
     public data class Stack(public val screens: List<TrapezeScreen>, public val append: Boolean = false) :
         TrapezeDeepLinkTarget
 
+    /**
+     * Presents [screen] as a modal overlay over the current navigation state.
+     */
+    public data class Overlay(
+        public val screen: TrapezeScreen,
+        public val style: TrapezePresentationStyle = TrapezePresentationStyle.Sheet(),
+        public val withNavigationStack: Boolean = false,
+    ) : TrapezeDeepLinkTarget
+
     public companion object {
         /** Convenience factory for creating a [Stack] target from vararg [screens]. */
         public fun stack(vararg screens: TrapezeScreen, append: Boolean = false): Stack =
             Stack(screens = screens.toList(), append = append)
+
+        /** Convenience factory for creating an [Overlay] target. */
+        public fun overlay(
+            screen: TrapezeScreen,
+            style: TrapezePresentationStyle = TrapezePresentationStyle.Sheet(),
+            withNavigationStack: Boolean = false,
+        ): Overlay = Overlay(screen = screen, style = style, withNavigationStack = withNavigationStack)
     }
 }
 
@@ -173,6 +190,15 @@ public class TrapezeDeepLinkRouter private constructor(
                 navigator.resetRoot(target.screens)
                 true
             }
+        }
+
+        is TrapezeDeepLinkTarget.Overlay -> {
+            navigator.present(
+                screen = target.screen,
+                style = target.style,
+                withNavigationStack = target.withNavigationStack,
+            )
+            true
         }
     }
 

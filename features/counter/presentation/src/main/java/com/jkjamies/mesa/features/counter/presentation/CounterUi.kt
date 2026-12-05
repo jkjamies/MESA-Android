@@ -80,6 +80,12 @@ fun CounterUi(modifier: Modifier = Modifier, state: CounterState) {
                 Text("Go to Summary")
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(onClick = { state.eventSink(CounterEvent.PresentSummarySheet) }) {
+                Text("Quick Summary Sheet")
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(onClick = { state.eventSink(CounterEvent.GetHelp) }) {

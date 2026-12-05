@@ -66,6 +66,11 @@ class CounterStateHolder constructor(
 
                 CounterEvent.GoToSummary -> navigator.navigate(SummaryScreen(count))
 
+                CounterEvent.PresentSummarySheet -> navigator.present(
+                    screen = SummaryScreen(count),
+                    style = com.jkjamies.trapeze.TrapezePresentationStyle.Sheet(),
+                )
+
                 CounterEvent.GetHelp -> interop.send(
                     object : AppInteropEvent {
                         override fun toString(): String = "Help Requested!"

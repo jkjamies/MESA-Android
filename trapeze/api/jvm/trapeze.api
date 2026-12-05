@@ -82,7 +82,54 @@ public abstract interface class com/jkjamies/trapeze/TrapezeNavigator {
 	public abstract fun popTo (Lcom/jkjamies/trapeze/TrapezeScreen;)Z
 	public abstract fun popToRoot ()V
 	public abstract fun popWithResult (Ljava/lang/String;Lcom/jkjamies/trapeze/TrapezeNavigationResult;)V
+	public abstract fun present (Lcom/jkjamies/trapeze/TrapezeScreen;Lcom/jkjamies/trapeze/TrapezePresentationStyle;Z)V
+	public static synthetic fun present$default (Lcom/jkjamies/trapeze/TrapezeNavigator;Lcom/jkjamies/trapeze/TrapezeScreen;Lcom/jkjamies/trapeze/TrapezePresentationStyle;ZILjava/lang/Object;)V
 	public abstract fun resetRoot (Ljava/util/List;)V
+}
+
+public final class com/jkjamies/trapeze/TrapezeNavigator$DefaultImpls {
+	public static synthetic fun present$default (Lcom/jkjamies/trapeze/TrapezeNavigator;Lcom/jkjamies/trapeze/TrapezeScreen;Lcom/jkjamies/trapeze/TrapezePresentationStyle;ZILjava/lang/Object;)V
+}
+
+public abstract interface class com/jkjamies/trapeze/TrapezePresentationStyle {
+}
+
+public final class com/jkjamies/trapeze/TrapezePresentationStyle$Dialog : com/jkjamies/trapeze/TrapezePresentationStyle {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (ZZ)V
+	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun copy (ZZ)Lcom/jkjamies/trapeze/TrapezePresentationStyle$Dialog;
+	public static synthetic fun copy$default (Lcom/jkjamies/trapeze/TrapezePresentationStyle$Dialog;ZZILjava/lang/Object;)Lcom/jkjamies/trapeze/TrapezePresentationStyle$Dialog;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDismissOnBackPress ()Z
+	public final fun getDismissOnClickOutside ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/jkjamies/trapeze/TrapezePresentationStyle$FullScreenCover : com/jkjamies/trapeze/TrapezePresentationStyle {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/jkjamies/trapeze/TrapezePresentationStyle$FullScreenCover;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/jkjamies/trapeze/TrapezePresentationStyle$Sheet : com/jkjamies/trapeze/TrapezePresentationStyle {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/jkjamies/trapeze/TrapezePresentationStyle$Sheet;
+	public static synthetic fun copy$default (Lcom/jkjamies/trapeze/TrapezePresentationStyle$Sheet;ZILjava/lang/Object;)Lcom/jkjamies/trapeze/TrapezePresentationStyle$Sheet;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDismissOnScrimClick ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class com/jkjamies/trapeze/TrapezeScreen {

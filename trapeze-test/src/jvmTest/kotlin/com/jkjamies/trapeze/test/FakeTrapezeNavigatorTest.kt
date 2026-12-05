@@ -110,15 +110,31 @@ class FakeTrapezeNavigatorTest :
                 }
             }
 
+            When("present is called") {
+                navigator.present(
+                    screen = TestScreen("sheet"),
+                    style = com.jkjamies.trapeze.TrapezePresentationStyle.Sheet(),
+                    withNavigationStack = true,
+                )
+
+                Then("the screen is recorded in presentedScreens and events") {
+                    navigator.presentedScreens shouldBe listOf(TestScreen("sheet"))
+                    val event = navigator.events.last().shouldBeInstanceOf<NavigationEvent.Present>()
+                    event.screen shouldBe TestScreen("sheet")
+                    event.withNavigationStack shouldBe true
+                }
+            }
+
             When("events are recorded in sequence") {
                 Then("events list preserves order") {
-                    navigator.events.size shouldBe 6
+                    navigator.events.size shouldBe 7
                     navigator.events[0].shouldBeInstanceOf<NavigationEvent.Navigate>()
                     navigator.events[1].shouldBeInstanceOf<NavigationEvent.Pop>()
                     navigator.events[2].shouldBeInstanceOf<NavigationEvent.PopWithResult>()
                     navigator.events[3].shouldBeInstanceOf<NavigationEvent.PopToRoot>()
                     navigator.events[4].shouldBeInstanceOf<NavigationEvent.PopTo>()
                     navigator.events[5].shouldBeInstanceOf<NavigationEvent.ResetRoot>()
+                    navigator.events[6].shouldBeInstanceOf<NavigationEvent.Present>()
                 }
             }
         }
@@ -167,6 +183,18 @@ class FakeTrapezeNavigatorTest :
                     val stack = listOf(TestScreen("root"), TestScreen("child"))
                     navigator.resetRoot(stack)
                     navigator.awaitResetRoot() shouldBe stack
+                }
+            }
+
+            When("present is called") {
+                Then("awaitPresent returns the Present event") {
+                    navigator.present(
+                        screen = TestScreen("modal"),
+                        style = com.jkjamies.trapeze.TrapezePresentationStyle.Dialog(),
+                    )
+                    val event = navigator.awaitPresent()
+                    event.screen shouldBe TestScreen("modal")
+                    event.style shouldBe com.jkjamies.trapeze.TrapezePresentationStyle.Dialog()
                 }
             }
 

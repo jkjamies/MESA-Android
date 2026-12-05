@@ -318,8 +318,29 @@ interface TrapezeNavigator {
     fun popToRoot()
     fun popTo(screen: TrapezeScreen): Boolean
     fun resetRoot(screens: List<TrapezeScreen>)
+    fun present(
+        screen: TrapezeScreen,
+        style: TrapezePresentationStyle = TrapezePresentationStyle.Sheet(),
+        withNavigationStack: Boolean = false,
+    )
 }
 ```
+
+### Overlays & Modal Flows
+
+Present any `TrapezeScreen` as a sheet, full-screen cover, or dialog via `navigator.present(...)`:
+
+```kotlin
+// Single-screen bottom sheet
+navigator.present(SummaryScreen(count), style = TrapezePresentationStyle.Sheet())
+
+// Multi-step modal flow with an isolated child backstack
+navigator.present(Step1Screen, style = TrapezePresentationStyle.Sheet(), withNavigationStack = true)
+```
+
+Presented screens remain 100% portable: `navigator.pop()` and `navigator.popWithResult(key, result)` work identically whether a screen was pushed or presented as an overlay, and Android's `TrapezeBackStack.saver()` persists overlays and modal sub-stacks across configuration changes and process death.
+
+`trapeze-navigation` ships a lightweight Compose Foundation/UI default (`TrapezeOverlayRenderer.Default`) with zero Material 3 dependency. Pass a custom `overlayRenderer` to `NavigableTrapezeContent` to drop in Material 3 `ModalBottomSheet` (demonstrated in `app/MainActivity.kt`).
 
 ### Deep Linking
 
