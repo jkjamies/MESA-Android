@@ -26,3 +26,11 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 internal expect fun TrapezeBackHandler(enabled: Boolean, onBack: () -> Unit)
+
+/**
+ * Re-anchors the platform back dispatcher inside a modal overlay window (such as an Android
+ * `Dialog`) so [TrapezeBackHandler] calls inside the overlay attach to the overlay window's
+ * dispatcher rather than the underlying Activity dispatcher.
+ */
+@Composable
+internal expect fun ProvideOverlayBackDispatcher(content: @Composable () -> Unit)

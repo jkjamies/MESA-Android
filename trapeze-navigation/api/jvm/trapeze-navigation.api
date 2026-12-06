@@ -40,10 +40,12 @@ public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkKt {
 public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkMatch {
 	public static final field $stable I
 	public final fun boolParam (Ljava/lang/String;)Ljava/lang/Boolean;
+	public final fun boolQuery (Ljava/lang/String;)Ljava/lang/Boolean;
 	public final fun getRemainingPath ()Ljava/util/List;
 	public final fun intParam (Ljava/lang/String;)Ljava/lang/Integer;
 	public final fun intQuery (Ljava/lang/String;)Ljava/lang/Integer;
 	public final fun longParam (Ljava/lang/String;)Ljava/lang/Long;
+	public final fun longQuery (Ljava/lang/String;)Ljava/lang/Long;
 	public final fun param (Ljava/lang/String;)Ljava/lang/String;
 	public final fun query (Ljava/lang/String;)Ljava/lang/String;
 	public final fun queryValues (Ljava/lang/String;)Ljava/util/List;
@@ -81,6 +83,8 @@ public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Compani
 	public static synthetic fun overlay$default (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Companion;Lcom/jkjamies/trapeze/TrapezeScreen;Lcom/jkjamies/trapeze/TrapezePresentationStyle;ZILjava/lang/Object;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Overlay;
 	public final fun stack ([Lcom/jkjamies/trapeze/TrapezeScreen;Z)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack;
 	public static synthetic fun stack$default (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Companion;[Lcom/jkjamies/trapeze/TrapezeScreen;ZILjava/lang/Object;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack;
+	public final fun tab (Lcom/jkjamies/trapeze/navigation/TrapezeTab;Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Tab;
+	public static synthetic fun tab$default (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Companion;Lcom/jkjamies/trapeze/navigation/TrapezeTab;Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;ILjava/lang/Object;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Tab;
 }
 
 public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Overlay : com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget {
@@ -115,6 +119,21 @@ public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Stack :
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Tab : com/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget {
+	public static final field $stable I
+	public fun <init> (Lcom/jkjamies/trapeze/navigation/TrapezeTab;Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;)V
+	public synthetic fun <init> (Lcom/jkjamies/trapeze/navigation/TrapezeTab;Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/jkjamies/trapeze/navigation/TrapezeTab;
+	public final fun component2 ()Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;
+	public final fun copy (Lcom/jkjamies/trapeze/navigation/TrapezeTab;Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Tab;
+	public static synthetic fun copy$default (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Tab;Lcom/jkjamies/trapeze/navigation/TrapezeTab;Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;ILjava/lang/Object;)Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget$Tab;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTab ()Lcom/jkjamies/trapeze/navigation/TrapezeTab;
+	public final fun getTarget ()Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/jkjamies/trapeze/navigation/TrapezeNavigationDirection : java/lang/Enum {
 	public static final field Backward Lcom/jkjamies/trapeze/navigation/TrapezeNavigationDirection;
 	public static final field Forward Lcom/jkjamies/trapeze/navigation/TrapezeNavigationDirection;
@@ -137,6 +156,47 @@ public abstract interface class com/jkjamies/trapeze/navigation/TrapezeOverlayRe
 
 public final class com/jkjamies/trapeze/navigation/TrapezeOverlayRenderer$Companion {
 	public final fun getDefault ()Lcom/jkjamies/trapeze/navigation/TrapezeOverlayRenderer;
+}
+
+public abstract interface class com/jkjamies/trapeze/navigation/TrapezeTab {
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getRootScreen ()Lcom/jkjamies/trapeze/TrapezeScreen;
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeTabBackBehavior : java/lang/Enum {
+	public static final field ExitAtTabRoot Lcom/jkjamies/trapeze/navigation/TrapezeTabBackBehavior;
+	public static final field HistoryOrder Lcom/jkjamies/trapeze/navigation/TrapezeTabBackBehavior;
+	public static final field SwitchToInitialTab Lcom/jkjamies/trapeze/navigation/TrapezeTabBackBehavior;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/jkjamies/trapeze/navigation/TrapezeTabBackBehavior;
+	public static fun values ()[Lcom/jkjamies/trapeze/navigation/TrapezeTabBackBehavior;
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeTabHostKt {
+	public static final fun TrapezeTabHost (Lcom/jkjamies/trapeze/navigation/TrapezeTabState;Landroidx/compose/ui/Modifier;Lcom/jkjamies/trapeze/Trapeze;ZLcom/jkjamies/trapeze/navigation/TrapezeOverlayRenderer;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeTabHost_jvmKt {
+	public static final fun rememberSaveableTabState (Ljava/util/List;Lcom/jkjamies/trapeze/navigation/TrapezeTab;ZLcom/jkjamies/trapeze/navigation/TrapezeTabBackBehavior;Landroidx/compose/runtime/Composer;II)Lcom/jkjamies/trapeze/navigation/TrapezeTabState;
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeTabState {
+	public static final field $stable I
+	public static final field Companion Lcom/jkjamies/trapeze/navigation/TrapezeTabState$Companion;
+	public final fun backStackFor (Lcom/jkjamies/trapeze/navigation/TrapezeTab;)Lcom/jkjamies/trapeze/navigation/TrapezeBackStack;
+	public final fun getBackBehavior ()Lcom/jkjamies/trapeze/navigation/TrapezeTabBackBehavior;
+	public final fun getCurrentBackStack ()Lcom/jkjamies/trapeze/navigation/TrapezeBackStack;
+	public final fun getInitialTab ()Lcom/jkjamies/trapeze/navigation/TrapezeTab;
+	public final fun getPopToRootOnReselect ()Z
+	public final fun getSelectedTab ()Lcom/jkjamies/trapeze/navigation/TrapezeTab;
+	public final fun getTabs ()Ljava/util/List;
+	public final fun handle (Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkTarget;)Z
+	public final fun handle (Ljava/lang/String;Lcom/jkjamies/trapeze/navigation/TrapezeDeepLinkRouter;)Z
+	public final fun hasVisited (Lcom/jkjamies/trapeze/navigation/TrapezeTab;)Z
+	public final fun selectTab (Lcom/jkjamies/trapeze/navigation/TrapezeTab;)V
+}
+
+public final class com/jkjamies/trapeze/navigation/TrapezeTabState$Companion {
 }
 
 public final class com/jkjamies/trapeze/navigation/TrapezeTransitions {

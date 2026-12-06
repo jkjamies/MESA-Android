@@ -26,3 +26,8 @@ import androidx.compose.runtime.Composable
 internal actual fun TrapezeBackHandler(enabled: Boolean, onBack: () -> Unit) {
     // No system back affordance on native targets; host drives the backstack.
 }
+
+@Composable
+internal actual fun ProvideOverlayBackDispatcher(content: @Composable () -> Unit) {
+    content()
+}

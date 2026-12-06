@@ -114,6 +114,29 @@ class TrapezeOverlayTest :
                     stack.size shouldBe 2
                 }
             }
+
+            When("setResult is addressed to an entry not on the stack") {
+                val stack = TrapezeBackStack(TestScreen("home"))
+                stack.setResult("missing-entry-id", "k", TestResult("orphan"))
+
+                Then("the orphaned result is dropped") {
+                    stack.resultsSnapshot() shouldBe emptyMap()
+                }
+            }
+
+            When("dismissOverlaysAbove is called for a lower overlay") {
+                val stack = TrapezeBackStack(TestScreen("home"))
+                stack.present(TestScreen("sheet"), TrapezePresentationStyle.Sheet(), withNavigationStack = true)
+                val lowerId = stack.overlays.first().id
+                stack.present(TestScreen("confirm"), TrapezePresentationStyle.Dialog(), withNavigationStack = false)
+
+                stack.dismissOverlaysAbove(lowerId)
+
+                Then("only overlays stacked above it are dismissed") {
+                    stack.overlays shouldHaveSize 1
+                    stack.overlays.single().id shouldBe lowerId
+                }
+            }
         }
 
         Given("a TrapezeDeepLinkRouter returning an Overlay target") {

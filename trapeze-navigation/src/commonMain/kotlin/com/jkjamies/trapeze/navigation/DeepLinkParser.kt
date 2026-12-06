@@ -18,7 +18,10 @@ package com.jkjamies.trapeze.navigation
 
 internal data class ParsedDeepLinkUri(
     val scheme: String,
+    /** Lowercased host for case-insensitive allowlist comparison. */
     val host: String,
+    /** Percent-decoded host without port, preserving original casing for custom-scheme path promotion. */
+    val rawHost: String,
     val pathSegments: List<String>,
     val queryParameters: Map<String, List<String>>,
 )
@@ -27,15 +30,15 @@ internal sealed interface PathSegment {
     val specificityRank: Int
 
     data class Literal(val value: String) : PathSegment {
-        override val specificityRank: Int = 3
+        override val specificityRank: Int = 4
     }
 
     data class Param(val name: String) : PathSegment {
-        override val specificityRank: Int = 2
+        override val specificityRank: Int = 3
     }
 
     data object Wildcard : PathSegment {
-        override val specificityRank: Int = 1
+        override val specificityRank: Int = 2
     }
 
     data object Rest : PathSegment {
@@ -69,13 +72,15 @@ internal fun parseDeepLinkUri(rawUrl: String): ParsedDeepLinkUri? {
     val rawAuthority = if (pathStart >= 0) authorityAndPath.substring(0, pathStart) else authorityAndPath
     val rawPath = if (pathStart >= 0) authorityAndPath.substring(pathStart) else ""
 
-    val host = extractHost(rawAuthority)
+    val rawHost = extractRawHost(rawAuthority) ?: return null
+    val host = rawHost.lowercase()
     val segments = splitPathSegments(rawPath)
     val queryParams = parseQueryParameters(rawQuery)
 
     return ParsedDeepLinkUri(
         scheme = scheme,
         host = host,
+        rawHost = rawHost,
         pathSegments = segments,
         queryParameters = queryParams,
     )
@@ -84,6 +89,7 @@ internal fun parseDeepLinkUri(rawUrl: String): ParsedDeepLinkUri? {
 internal fun compilePathPattern(pattern: String): List<PathSegment> {
     val rawSegments = pattern.trim().trim('/').split('/').filter { it.isNotEmpty() }
     val compiled = mutableListOf<PathSegment>()
+    val seenParams = mutableSetOf<String>()
 
     rawSegments.forEachIndexed { index, raw ->
         val segment = when {
@@ -96,12 +102,18 @@ internal fun compilePathPattern(pattern: String): List<PathSegment> {
 
             raw == "*" -> PathSegment.Wildcard
 
-            raw.startsWith("{") && raw.endsWith("}") && raw.length > 2 -> {
-                PathSegment.Param(raw.substring(1, raw.length - 1))
+            raw.startsWith("{") && raw.endsWith("}") -> {
+                val name = raw.substring(1, raw.length - 1)
+                require(name.isNotEmpty()) { "Empty parameter name '{}' in pattern '$pattern'." }
+                require(seenParams.add(name)) { "Duplicate parameter name '$name' in pattern '$pattern'." }
+                PathSegment.Param(name)
             }
 
-            raw.startsWith(":") && raw.length > 1 -> {
-                PathSegment.Param(raw.substring(1))
+            raw.startsWith(":") -> {
+                val name = raw.substring(1)
+                require(name.isNotEmpty()) { "Empty parameter name ':' in pattern '$pattern'." }
+                require(seenParams.add(name)) { "Duplicate parameter name '$name' in pattern '$pattern'." }
+                PathSegment.Param(name)
             }
 
             else -> PathSegment.Literal(raw)
@@ -135,7 +147,7 @@ internal fun matchPathSegments(pattern: List<PathSegment>, actual: List<String>)
                 }
             }
 
-            PathSegment.Wildcard -> true
+            PathSegment.Wildcard -> candidate.isNotEmpty()
 
             PathSegment.Rest -> true
         }
@@ -151,21 +163,23 @@ internal fun matchPathSegments(pattern: List<PathSegment>, actual: List<String>)
 }
 
 /**
- * Compares two compiled patterns by descending specificity (`Literal > Param > Wildcard > Rest`),
- * so more specific routes always win over wildcard/parameter routes regardless of registration order.
+ * Compares two compiled patterns by descending specificity using a provably transitive
+ * lexicographical tuple over segment ranks (`Literal(4) > Param(3) > Wildcard(2) >
+ * EndOfExactPattern(1) > Rest(0)`).
  */
 internal fun compareRouteSpecificity(first: List<PathSegment>, second: List<PathSegment>): Int {
-    val minLength = minOf(first.size, second.size)
-    for (i in 0 until minLength) {
-        val diff = second[i].specificityRank - first[i].specificityRank
+    val maxLength = maxOf(first.size, second.size)
+    for (i in 0 until maxLength) {
+        val diff = specificityRankAt(second, i) - specificityRankAt(first, i)
         if (diff != 0) return diff
     }
-    val firstHasRest = first.lastOrNull() is PathSegment.Rest
-    val secondHasRest = second.lastOrNull() is PathSegment.Rest
-    return when {
-        firstHasRest != secondHasRest -> if (firstHasRest) 1 else -1
-        else -> second.size - first.size
-    }
+    return 0
+}
+
+private fun specificityRankAt(segments: List<PathSegment>, index: Int): Int = when {
+    index < segments.size -> segments[index].specificityRank
+    segments.lastOrNull() is PathSegment.Rest -> 0
+    else -> 1
 }
 
 private fun isValidScheme(scheme: String): Boolean {
@@ -173,15 +187,40 @@ private fun isValidScheme(scheme: String): Boolean {
     return scheme.all { it.isLetterOrDigit() || it == '+' || it == '-' || it == '.' }
 }
 
-private fun extractHost(rawAuthority: String): String {
-    // Strip optional userinfo (user:pass@) and port (:8080) from authority.
-    val withoutUserInfo = rawAuthority.substringAfterLast('@')
-    val hostOnly = withoutUserInfo.substringBefore(':')
-    return percentDecode(hostOnly).lowercase()
+private fun extractRawHost(rawAuthority: String): String? {
+    if (rawAuthority.isEmpty()) return ""
+    // Reject embedded credentials (`user:pass@host`), backslashes (which browsers/parsers normalize
+    // inconsistently), and whitespace/control characters to prevent authority spoofing.
+    for (ch in rawAuthority) {
+        if (ch == '@' || ch == '\\') return null
+        if (ch <= ' ' || ch == '\u007F') return null
+    }
+    val hostOnly = if (rawAuthority.startsWith("[")) {
+        val closeIndex = rawAuthority.indexOf(']')
+        if (closeIndex <= 1) return null
+        val trailing = rawAuthority.substring(closeIndex + 1)
+        if (trailing.isNotEmpty() && !isValidPortSuffix(trailing)) return null
+        rawAuthority.substring(0, closeIndex + 1)
+    } else {
+        val colonIndex = rawAuthority.indexOf(':')
+        if (colonIndex >= 0) {
+            if (!isValidPortSuffix(rawAuthority.substring(colonIndex))) return null
+            rawAuthority.substring(0, colonIndex)
+        } else {
+            rawAuthority
+        }
+    }
+    return percentDecode(hostOnly)
 }
 
-private fun splitPathSegments(rawPath: String): List<String> =
-    rawPath.split('/').filter { it.isNotEmpty() }.map { percentDecode(it) }
+private fun isValidPortSuffix(suffix: String): Boolean =
+    suffix.length >= 2 && suffix[0] == ':' && suffix.substring(1).all { it in '0'..'9' }
+
+private fun splitPathSegments(rawPath: String): List<String> {
+    val trimmed = rawPath.trim('/')
+    if (trimmed.isEmpty()) return emptyList()
+    return trimmed.split('/').map { percentDecode(it) }
+}
 
 private fun parseQueryParameters(rawQuery: String): Map<String, List<String>> {
     if (rawQuery.isEmpty()) return emptyMap()

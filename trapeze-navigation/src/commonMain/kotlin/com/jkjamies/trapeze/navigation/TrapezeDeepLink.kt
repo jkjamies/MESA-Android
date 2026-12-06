@@ -16,6 +16,7 @@
 
 package com.jkjamies.trapeze.navigation
 
+import androidx.compose.runtime.Immutable
 import com.jkjamies.trapeze.TrapezeNavigator
 import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.TrapezeScreen
@@ -49,6 +50,12 @@ public class TrapezeDeepLinkMatch internal constructor(
 
     /** Returns the first query parameter value for [name] parsed as an [Int], or `null` if absent or invalid. */
     public fun intQuery(name: String): Int? = query(name)?.toIntOrNull()
+
+    /** Returns the first query parameter value for [name] parsed as a [Long], or `null` if absent or invalid. */
+    public fun longQuery(name: String): Long? = query(name)?.toLongOrNull()
+
+    /** Returns the first query parameter value for [name] parsed as a [Boolean], or `null` if absent or invalid. */
+    public fun boolQuery(name: String): Boolean? = query(name)?.lowercase()?.toBooleanStrictOrNull()
 }
 
 /**
@@ -59,8 +66,8 @@ public sealed interface TrapezeDeepLinkTarget {
      * Navigates to a synthetic backstack of [screens] (root first).
      *
      * When [append] is `false` (default), the active backstack is replaced via
-     * [TrapezeNavigator.resetRoot]. When `true`, each screen in [screens] is pushed on top of the
-     * existing stack.
+     * [TrapezeNavigator.resetRoot]. When `true`, any active overlays are dismissed and each
+     * screen in [screens] is pushed on top of the existing stack.
      */
     public data class Stack(public val screens: List<TrapezeScreen>, public val append: Boolean = false) :
         TrapezeDeepLinkTarget
@@ -74,6 +81,16 @@ public sealed interface TrapezeDeepLinkTarget {
         public val withNavigationStack: Boolean = false,
     ) : TrapezeDeepLinkTarget
 
+    /**
+     * Switches to [tab] in a [TrapezeTabHost] and optionally applies [target] to that tab's
+     * isolated backstack or overlay host.
+     *
+     * If handled by a single-stack [TrapezeNavigator] without a tab host, any nested [target]
+     * is applied directly.
+     */
+    public data class Tab(public val tab: TrapezeTab, public val target: TrapezeDeepLinkTarget? = null) :
+        TrapezeDeepLinkTarget
+
     public companion object {
         /** Convenience factory for creating a [Stack] target from vararg [screens]. */
         public fun stack(vararg screens: TrapezeScreen, append: Boolean = false): Stack =
@@ -85,6 +102,9 @@ public sealed interface TrapezeDeepLinkTarget {
             style: TrapezePresentationStyle = TrapezePresentationStyle.Sheet(),
             withNavigationStack: Boolean = false,
         ): Overlay = Overlay(screen = screen, style = style, withNavigationStack = withNavigationStack)
+
+        /** Convenience factory for creating a cross-tab [Tab] target. */
+        public fun tab(tab: TrapezeTab, target: TrapezeDeepLinkTarget? = null): Tab = Tab(tab = tab, target = target)
     }
 }
 
@@ -123,9 +143,13 @@ public interface TrapezeDeepLinkRoute {
  * ```
  *
  * For non-`http`/`https` custom schemes (such as `mesa://summary/42`), the URL authority
- * (`summary`) is automatically treated as the first path segment so a single route template
- * handles both custom schemes and web App Links.
+ * (`summary`) is automatically treated as the first path segment unless it appears in
+ * [Builder.allowHosts], so a single route template handles both custom schemes and web App Links.
+ *
+ * Always pair `http`/`https` in [Builder.allowSchemes] with explicit domains in
+ * [Builder.allowHosts] so arbitrary web origins cannot match routes.
  */
+@Immutable
 public class TrapezeDeepLinkRouter private constructor(
     private val allowedSchemes: Set<String>,
     private val allowedHosts: Set<String>,
@@ -172,8 +196,8 @@ public class TrapezeDeepLinkRouter private constructor(
 
     private fun effectivePathSegments(uri: ParsedDeepLinkUri): List<String> {
         val isWebScheme = uri.scheme == "http" || uri.scheme == "https"
-        return if (!isWebScheme && uri.host.isNotEmpty() && uri.host !in allowedHosts) {
-            listOf(uri.host) + uri.pathSegments
+        return if (!isWebScheme && uri.rawHost.isNotEmpty() && uri.host !in allowedHosts) {
+            listOf(uri.rawHost) + uri.pathSegments
         } else {
             uri.pathSegments
         }
@@ -183,6 +207,9 @@ public class TrapezeDeepLinkRouter private constructor(
         is TrapezeDeepLinkTarget.Stack -> {
             if (target.screens.isEmpty()) {
                 false
+            } else if (navigator is DeepLinkHostNavigator) {
+                navigator.applyDeepLinkStack(target.screens, append = target.append)
+                true
             } else if (target.append) {
                 target.screens.forEach { navigator.navigate(it) }
                 true
@@ -200,6 +227,11 @@ public class TrapezeDeepLinkRouter private constructor(
             )
             true
         }
+
+        is TrapezeDeepLinkTarget.Tab -> {
+            val nested = target.target ?: return false
+            applyTarget(nested, navigator)
+        }
     }
 
     private data class CompiledRoute(
@@ -216,17 +248,36 @@ public class TrapezeDeepLinkRouter private constructor(
         private val allowedHosts = mutableSetOf<String>()
         private val routes = mutableListOf<CompiledRoute>()
 
-        /** Restricts matching to URLs with one of the given [schemes] (case-insensitive). */
+        /**
+         * Restricts matching to URLs with one of the given [schemes] (case-insensitive).
+         *
+         * Blank entries are ignored. When allowing `http` or `https`, always configure
+         * [allowHosts] as well.
+         */
         public fun allowSchemes(vararg schemes: String): Builder = apply {
-            schemes.forEach { allowedSchemes.add(it.lowercase()) }
+            schemes.forEach { scheme ->
+                val normalized = scheme.trim().lowercase()
+                if (normalized.isNotEmpty()) allowedSchemes.add(normalized)
+            }
         }
 
-        /** Restricts web (`http`/`https`) matching to URLs with one of the given [hosts] (case-insensitive). */
+        /**
+         * Restricts web (`http`/`https`) matching to URLs with one of the given [hosts]
+         * (case-insensitive). Blank entries are ignored.
+         */
         public fun allowHosts(vararg hosts: String): Builder = apply {
-            hosts.forEach { allowedHosts.add(it.lowercase()) }
+            hosts.forEach { host ->
+                val normalized = host.trim().lowercase()
+                if (normalized.isNotEmpty()) allowedHosts.add(normalized)
+            }
         }
 
-        /** Registers a route for [pattern] backed by [resolver]. */
+        /**
+         * Registers a route for [pattern] backed by [resolver].
+         *
+         * A trailing catch-all wildcard, if present, must be the final segment and parameter
+         * names must be non-empty and unique within [pattern].
+         */
         public fun route(pattern: String, resolver: (TrapezeDeepLinkMatch) -> TrapezeDeepLinkTarget?): Builder = apply {
             routes.add(
                 CompiledRoute(

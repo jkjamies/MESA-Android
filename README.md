@@ -367,6 +367,37 @@ On Android, extract URLs from an `Intent` with `intent.toDeepLinkUrl()`. Try it 
 adb shell am start -a android.intent.action.VIEW -d "mesa://summary/42"
 ```
 
+### Tabs & Nested Navigation
+
+Use `rememberSaveableTabState` and `TrapezeTabHost` to host independent, lazily initialized per-tab backstacks with zero Material 3 dependency:
+
+```kotlin
+enum class AppTab(override val id: String, override val rootScreen: TrapezeScreen) : TrapezeTab {
+    Home("home", CounterScreen(0)),
+    Settings("settings", SettingsScreen),
+}
+
+val tabState = rememberSaveableTabState(
+    tabs = AppTab.entries,
+    initialTab = AppTab.Home,
+    popToRootOnReselect = true,
+    backBehavior = TrapezeTabBackBehavior.SwitchToInitialTab,
+)
+
+Scaffold(
+    bottomBar = { /* Your NavigationBar calling tabState.selectTab(tab) */ },
+) { innerPadding ->
+    TrapezeTabHost(
+        tabState = tabState,
+        modifier = Modifier.padding(innerPadding),
+    )
+}
+```
+
+- **Lazy & saveable:** Each tab's `TrapezeBackStack` (including active overlays and pending results) is instantiated on first visit. On Android, tab selection, visit history, and initialized stacks are persisted across configuration changes and process death via `TrapezeTabState.saver()`; on JVM, native, and WasmJS, `rememberSaveableTabState` holds state in memory with `remember` and does not survive composition recreation.
+- **Back priority:** System back pops active tab overlays first when dismissible (or pops inner screens within a modal flow), then the active tab's stack, then applies `TrapezeTabBackBehavior` (`SwitchToInitialTab`, `HistoryOrder`, or `ExitAtTabRoot`). Non-dismissible dialogs (`TrapezePresentationStyle.Dialog(dismissOnBackPress = false)`) swallow system back at their root rather than popping or leaking to the underlying tab stack.
+- **Cross-tab deep links:** Return `TrapezeDeepLinkTarget.tab(AppTab.Settings, TrapezeDeepLinkTarget.stack(...))` from `TrapezeDeepLinkRouter` and call `tabState.handle(url, deepLinkRouter)`.
+
 ### Back Handling
 
 `NavigableTrapezeContent` intercepts the platform back affordance while more than one screen is

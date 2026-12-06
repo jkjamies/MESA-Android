@@ -67,43 +67,56 @@ public val LocalTrapezeBackStackEntry: ProvidableCompositionLocal<TrapezeBackSta
 public fun rememberTrapezeNavigator(backStack: TrapezeBackStack, onRootPop: (() -> Unit)? = null): TrapezeNavigator {
     val currentOnRootPop by rememberUpdatedState(onRootPop)
     return remember(backStack) {
-        object : TrapezeNavigator {
-            override fun navigate(screen: TrapezeScreen) {
-                backStack.push(screen)
-            }
+        BackStackTrapezeNavigator(backStack = backStack, onRootPop = { currentOnRootPop?.invoke() })
+    }
+}
 
-            override fun pop() {
-                if (!backStack.pop()) {
-                    currentOnRootPop?.invoke()
-                }
-            }
+internal interface DeepLinkHostNavigator {
+    fun applyDeepLinkStack(screens: List<TrapezeScreen>, append: Boolean)
+}
 
-            override fun <R : TrapezeNavigationResult> popWithResult(key: String, result: R) {
-                // `popWithResult` stores the result only when the pop succeeds, so a result
-                // delivered at the root is dropped rather than retained forever with no
-                // screen left to consume it.
-                if (!backStack.popWithResult(key, result)) {
-                    currentOnRootPop?.invoke()
-                }
-            }
+internal class BackStackTrapezeNavigator(internal val backStack: TrapezeBackStack, private val onRootPop: () -> Unit) :
+    TrapezeNavigator,
+    DeepLinkHostNavigator {
+    override fun navigate(screen: TrapezeScreen) {
+        backStack.push(screen)
+    }
 
-            override fun popToRoot() {
-                backStack.popToRoot()
-            }
+    override fun pop() {
+        if (!backStack.pop()) {
+            onRootPop()
+        }
+    }
 
-            override fun popTo(screen: TrapezeScreen): Boolean = backStack.popTo(screen)
+    override fun <R : TrapezeNavigationResult> popWithResult(key: String, result: R) {
+        // `popWithResult` stores the result only when the pop succeeds, so a result
+        // delivered at the root is dropped rather than retained forever with no
+        // screen left to consume it.
+        if (!backStack.popWithResult(key, result)) {
+            onRootPop()
+        }
+    }
 
-            override fun resetRoot(screens: List<TrapezeScreen>) {
-                backStack.resetRoot(screens)
-            }
+    override fun popToRoot() {
+        backStack.popToRoot()
+    }
 
-            override fun present(
-                screen: TrapezeScreen,
-                style: TrapezePresentationStyle,
-                withNavigationStack: Boolean,
-            ) {
-                backStack.present(screen, style, withNavigationStack)
-            }
+    override fun popTo(screen: TrapezeScreen): Boolean = backStack.popTo(screen)
+
+    override fun resetRoot(screens: List<TrapezeScreen>) {
+        backStack.resetRoot(screens)
+    }
+
+    override fun present(screen: TrapezeScreen, style: TrapezePresentationStyle, withNavigationStack: Boolean) {
+        backStack.present(screen, style, withNavigationStack)
+    }
+
+    override fun applyDeepLinkStack(screens: List<TrapezeScreen>, append: Boolean) {
+        if (append) {
+            backStack.dismissAllOverlays()
+            screens.forEach { backStack.push(it) }
+        } else {
+            backStack.resetRoot(screens)
         }
     }
 }

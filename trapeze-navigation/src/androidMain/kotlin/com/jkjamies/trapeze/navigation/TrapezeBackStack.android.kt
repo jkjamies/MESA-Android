@@ -53,7 +53,7 @@ public fun TrapezeBackStack.Companion.saver(): Saver<TrapezeBackStack, *> = Save
     restore = { bundle -> restoreBackStack(bundle) },
 )
 
-private fun saveBackStack(backStack: TrapezeBackStack): Bundle {
+internal fun saveBackStack(backStack: TrapezeBackStack): Bundle {
     val bundle = Bundle()
     val entries = backStack.entries
     bundle.putParcelableArrayList(KEY_SCREENS, ArrayList(entries.map { it.screen }))
@@ -76,7 +76,7 @@ private fun saveBackStack(backStack: TrapezeBackStack): Bundle {
     return bundle
 }
 
-private fun restoreBackStack(bundle: Bundle): TrapezeBackStack? {
+internal fun restoreBackStack(bundle: Bundle): TrapezeBackStack? {
     val entries = restoreEntries(bundle)
     if (entries.isEmpty()) return null
 
@@ -88,14 +88,35 @@ private fun restoreBackStack(bundle: Bundle): TrapezeBackStack? {
     }
 
     bundle.parcelableArrayList(KEY_OVERLAYS)?.let { rawOverlays ->
-        val restored = rawOverlays.mapNotNull { parcelable ->
-            (parcelable as? Bundle)?.let(::restoreOverlay)
-        }
+        val restored = restoreOverlaysPrefix(rawOverlays, rootEntries = entries)
         if (restored.isNotEmpty()) {
             backStack.restoreOverlays(restored)
         }
     }
     return backStack
+}
+
+private fun restoreOverlaysPrefix(
+    rawOverlays: List<Parcelable>,
+    rootEntries: List<TrapezeBackStackEntry>,
+): List<TrapezeOverlayEntry> = buildList {
+    var presenterEntries = rootEntries
+    for ((index, parcelable) in rawOverlays.withIndex()) {
+        val overlayBundle = parcelable as? Bundle
+        val overlay = overlayBundle?.let(::restoreOverlay)
+        if (overlay == null || presenterEntries.none { it.id == overlay.presentingEntryId }) {
+            val dropped = rawOverlays.size - index
+            Log.w(
+                "TrapezeBackStack",
+                "Could not restore overlay at index $index (invalid bundle or missing presenting entry). " +
+                    "Truncating restored overlays here; $dropped " +
+                    "${if (dropped == 1) "overlay was" else "overlays were"} dropped.",
+            )
+            return@buildList
+        }
+        add(overlay)
+        presenterEntries = overlay.backStack.entries
+    }
 }
 
 private fun saveOverlay(overlay: TrapezeOverlayEntry): Bundle = Bundle().apply {
@@ -126,7 +147,12 @@ private fun restoreOverlay(bundle: Bundle): TrapezeOverlayEntry? {
     val presentingId = bundle.getString(KEY_OVERLAY_PRESENTING_ID) ?: return null
     val childBundle = bundle.getBundle(KEY_OVERLAY_BACKSTACK) ?: return null
     val childBackStack = restoreBackStack(childBundle) ?: return null
-    val style = when (bundle.getString(KEY_OVERLAY_STYLE_KIND)) {
+    val styleKind = bundle.getString(KEY_OVERLAY_STYLE_KIND)
+    val style = when (styleKind) {
+        STYLE_SHEET -> TrapezePresentationStyle.Sheet(
+            dismissOnScrimClick = bundle.getBoolean(KEY_OVERLAY_DISMISS_SCRIM, true),
+        )
+
         STYLE_COVER -> TrapezePresentationStyle.FullScreenCover
 
         STYLE_DIALOG -> TrapezePresentationStyle.Dialog(
@@ -134,9 +160,12 @@ private fun restoreOverlay(bundle: Bundle): TrapezeOverlayEntry? {
             dismissOnClickOutside = bundle.getBoolean(KEY_OVERLAY_DISMISS_SCRIM, true),
         )
 
-        else -> TrapezePresentationStyle.Sheet(
-            dismissOnScrimClick = bundle.getBoolean(KEY_OVERLAY_DISMISS_SCRIM, true),
-        )
+        else -> {
+            Log.w("TrapezeBackStack", "Unknown overlay style kind '$styleKind'; defaulting to Sheet.")
+            TrapezePresentationStyle.Sheet(
+                dismissOnScrimClick = bundle.getBoolean(KEY_OVERLAY_DISMISS_SCRIM, true),
+            )
+        }
     }
     return TrapezeOverlayEntry(
         id = id,

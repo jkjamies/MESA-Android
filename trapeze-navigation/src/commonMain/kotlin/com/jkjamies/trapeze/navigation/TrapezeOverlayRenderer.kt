@@ -18,6 +18,7 @@ package com.jkjamies.trapeze.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,24 +26,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.jkjamies.trapeze.TrapezePresentationStyle
 
 /**
- * Renders a modal overlay container around [content] according to [style].
+ * Renders a modal overlay container around screen content according to a [TrapezePresentationStyle].
  *
  * Pass a custom renderer to [NavigableTrapezeContent] to integrate design-system surfaces
  * (such as Material 3 `ModalBottomSheet`) while keeping `trapeze-navigation` free of Material
  * dependencies.
  */
+@Stable
 public fun interface TrapezeOverlayRenderer {
+    /**
+     * Renders a modal container for [style] wrapping [content] and invoking [onDismissRequest]
+     * when the user dismisses the overlay interactively.
+     */
     @Composable
     public fun Render(style: TrapezePresentationStyle, onDismissRequest: () -> Unit, content: @Composable () -> Unit)
 
@@ -78,29 +86,25 @@ private object DefaultTrapezeOverlayRenderer : TrapezeOverlayRenderer {
                     ),
                 ) {
                     val scrimInteraction = remember { MutableInteractionSource() }
-                    val contentInteraction = remember { MutableInteractionSource() }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(DefaultScrimColor)
-                            .clickable(
-                                interactionSource = scrimInteraction,
-                                indication = null,
-                                enabled = style.dismissOnScrimClick,
-                                onClick = onDismissRequest,
-                            ),
-                        contentAlignment = Alignment.BottomCenter,
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         Box(
                             modifier = Modifier
+                                .fillMaxSize()
+                                .background(DefaultScrimColor)
+                                .clickable(
+                                    interactionSource = scrimInteraction,
+                                    indication = null,
+                                    enabled = style.dismissOnScrimClick,
+                                    onClick = onDismissRequest,
+                                ),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
                                 .clip(DefaultSheetShape)
                                 .background(DefaultSurfaceColor)
-                                .clickable(
-                                    interactionSource = contentInteraction,
-                                    indication = null,
-                                    onClick = {},
-                                ),
+                                .pointerInput(Unit) { detectTapGestures {} },
                         ) {
                             content()
                         }
