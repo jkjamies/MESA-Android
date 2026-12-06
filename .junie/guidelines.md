@@ -206,7 +206,7 @@ class FooStateHolder @AssistedInject constructor(
 
 ### Tabs & Nested Navigation
 
-Use `rememberSaveableTabState` + `TrapezeTabHost` for multi-tab apps: each tab lazily owns an isolated `TrapezeBackStack` (persisted with overlays and pending results on Android via `TrapezeTabState.saver()`), re-tapping the active tab pops it to root by default (`popToRootOnReselect = true`), system back resolves active overlay → active tab stack → `TrapezeTabBackBehavior` (`SwitchToInitialTab`, `HistoryOrder`, `ExitAtTabRoot`), and `TrapezeDeepLinkTarget.Tab` handles cross-tab deep links via `tabState.handle(url, router)`. Arbitrary nested `NavigableTrapezeContent` hosts also compose naturally via LIFO `TrapezeBackHandler` + `onRootPop`.
+Use `rememberSaveableTabState` + `TrapezeTabHost` for multi-tab apps: each tab lazily owns an isolated `TrapezeBackStack` (persisted with overlays and pending results on Android via `TrapezeTabState.saver()`, and held in memory via `remember` on JVM, native, and WasmJS), re-tapping the active tab pops it to root by default (`popToRootOnReselect = true`), system back resolves dismissible active overlays (and inner modal-stack screens) → active tab stack → `TrapezeTabBackBehavior` (`SwitchToInitialTab`, `HistoryOrder`, `ExitAtTabRoot`) while non-dismissible `Dialog(dismissOnBackPress = false)` swallows back at its root, and `TrapezeDeepLinkTarget.Tab` handles cross-tab deep links via `tabState.handle(url, router)`. Arbitrary nested `NavigableTrapezeContent` hosts also compose naturally via LIFO `TrapezeBackHandler` + `onRootPop`.
 
 ### Overlays & Modal Flows
 

@@ -394,8 +394,8 @@ Scaffold(
 }
 ```
 
-- **Lazy & saveable:** Each tab's `TrapezeBackStack` (including active overlays and pending results) is instantiated on first visit and persisted across configuration changes and process death via `TrapezeTabState.saver()`.
-- **Back priority:** System back pops active tab overlays first, then the active tab's stack, then applies `TrapezeTabBackBehavior` (`SwitchToInitialTab`, `HistoryOrder`, or `ExitAtTabRoot`).
+- **Lazy & saveable:** Each tab's `TrapezeBackStack` (including active overlays and pending results) is instantiated on first visit. On Android, tab selection, visit history, and initialized stacks are persisted across configuration changes and process death via `TrapezeTabState.saver()`; on JVM, native, and WasmJS, `rememberSaveableTabState` holds state in memory with `remember` and does not survive composition recreation.
+- **Back priority:** System back pops active tab overlays first when dismissible (or pops inner screens within a modal flow), then the active tab's stack, then applies `TrapezeTabBackBehavior` (`SwitchToInitialTab`, `HistoryOrder`, or `ExitAtTabRoot`). Non-dismissible dialogs (`TrapezePresentationStyle.Dialog(dismissOnBackPress = false)`) swallow system back at their root rather than popping or leaking to the underlying tab stack.
 - **Cross-tab deep links:** Return `TrapezeDeepLinkTarget.tab(AppTab.Settings, TrapezeDeepLinkTarget.stack(...))` from `TrapezeDeepLinkRouter` and call `tabState.handle(url, deepLinkRouter)`.
 
 ### Back Handling
