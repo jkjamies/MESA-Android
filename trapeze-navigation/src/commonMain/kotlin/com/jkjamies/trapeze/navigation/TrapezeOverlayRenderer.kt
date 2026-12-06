@@ -86,20 +86,21 @@ private object DefaultTrapezeOverlayRenderer : TrapezeOverlayRenderer {
                     ),
                 ) {
                     val scrimInteraction = remember { MutableInteractionSource() }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(DefaultScrimColor)
-                            .clickable(
-                                interactionSource = scrimInteraction,
-                                indication = null,
-                                enabled = style.dismissOnScrimClick,
-                                onClick = onDismissRequest,
-                            ),
-                        contentAlignment = Alignment.BottomCenter,
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         Box(
                             modifier = Modifier
+                                .fillMaxSize()
+                                .background(DefaultScrimColor)
+                                .clickable(
+                                    interactionSource = scrimInteraction,
+                                    indication = null,
+                                    enabled = style.dismissOnScrimClick,
+                                    onClick = onDismissRequest,
+                                ),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
                                 .clip(DefaultSheetShape)
                                 .background(DefaultSurfaceColor)

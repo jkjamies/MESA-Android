@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -266,6 +267,70 @@ class OverlayNavigationTest {
 
         backStack.overlays shouldHaveSize 1
         composeTestRule.onNodeWithText("Modal-1").assertIsDisplayed()
+    }
+
+    @Test
+    fun defaultSheetTextDoesNotInheritScrimClickAction() {
+        val trapeze = buildTrapeze()
+        lateinit var backStack: TrapezeBackStack
+
+        composeTestRule.setContent {
+            TrapezeCompositionLocals(trapeze) {
+                backStack = rememberSaveableBackStack(root = HostScreen("Home"))
+                val navigator = rememberTrapezeNavigator(backStack)
+                NavigableTrapezeContent(
+                    navigator = navigator,
+                    backStack = backStack,
+                    transition = TrapezeTransitions.None,
+                )
+            }
+        }
+
+        composeTestRule.runOnIdle {
+            backStack.present(ModalScreen(1), TrapezePresentationStyle.Sheet(), withNavigationStack = false)
+        }
+        composeTestRule.onNodeWithText("Modal-1")
+            .assertIsDisplayed()
+            .assertHasNoClickAction()
+    }
+
+    @Test
+    fun appendDeepLinkThroughOverlayNavigatorDismissesOverlayAndPushesToParent() {
+        lateinit var backStack: TrapezeBackStack
+        var modalNavigator: TrapezeNavigator? = null
+        val trapeze = buildTrapeze(onModalNavigator = { modalNavigator = it })
+        val router = TrapezeDeepLinkRouter {
+            route("detail/{name}") { match ->
+                val name = match.param("name") ?: return@route null
+                TrapezeDeepLinkTarget.stack(HostScreen(name), append = true)
+            }
+        }
+
+        composeTestRule.setContent {
+            TrapezeCompositionLocals(trapeze) {
+                backStack = rememberSaveableBackStack(root = HostScreen("Home"))
+                val navigator = rememberTrapezeNavigator(backStack)
+                NavigableTrapezeContent(
+                    navigator = navigator,
+                    backStack = backStack,
+                    transition = TrapezeTransitions.None,
+                )
+            }
+        }
+
+        composeTestRule.runOnIdle {
+            backStack.present(ModalScreen(1), TrapezePresentationStyle.Sheet(), withNavigationStack = true)
+        }
+        composeTestRule.onNodeWithText("Modal-1").assertIsDisplayed()
+
+        composeTestRule.runOnIdle {
+            router.handle("mesa://detail/Appended", modalNavigator!!) shouldBe true
+        }
+        composeTestRule.waitForIdle()
+
+        backStack.overlays shouldHaveSize 0
+        backStack.current shouldBe HostScreen("Appended")
+        composeTestRule.onNodeWithText("Appended:none").assertIsDisplayed()
     }
 }
 

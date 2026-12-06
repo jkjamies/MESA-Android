@@ -196,8 +196,8 @@ public class TrapezeDeepLinkRouter private constructor(
 
     private fun effectivePathSegments(uri: ParsedDeepLinkUri): List<String> {
         val isWebScheme = uri.scheme == "http" || uri.scheme == "https"
-        return if (!isWebScheme && uri.rawAuthoritySegment.isNotEmpty() && uri.host !in allowedHosts) {
-            listOf(uri.rawAuthoritySegment) + uri.pathSegments
+        return if (!isWebScheme && uri.rawHost.isNotEmpty() && uri.host !in allowedHosts) {
+            listOf(uri.rawHost) + uri.pathSegments
         } else {
             uri.pathSegments
         }
@@ -208,8 +208,11 @@ public class TrapezeDeepLinkRouter private constructor(
             if (target.screens.isEmpty()) {
                 false
             } else if (target.append) {
-                (navigator as? BackStackTrapezeNavigator)?.backStack?.dismissAllOverlays()
-                target.screens.forEach { navigator.navigate(it) }
+                if (navigator is DeepLinkHostNavigator) {
+                    navigator.appendDeepLinkScreens(target.screens)
+                } else {
+                    target.screens.forEach { navigator.navigate(it) }
+                }
                 true
             } else {
                 navigator.resetRoot(target.screens)

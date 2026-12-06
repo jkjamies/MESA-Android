@@ -269,6 +269,9 @@ class TrapezeDeepLinkRouterTest :
                     capturedLong shouldBe 123456789012L
                     capturedBool shouldBe true
 
+                    router.resolve("mesa://MyProfile:8080/11") shouldBe
+                        TrapezeDeepLinkTarget.stack(DetailScreen(id = 11))
+
                     router.resolve("mesa://Alice_42") shouldBe
                         TrapezeDeepLinkTarget.stack(HomeScreen(tab = "handle"))
                     capturedHandle shouldBe "Alice_42"

@@ -20,8 +20,8 @@ internal data class ParsedDeepLinkUri(
     val scheme: String,
     /** Lowercased host for case-insensitive allowlist comparison. */
     val host: String,
-    /** Percent-decoded authority preserving original casing for custom-scheme path promotion. */
-    val rawAuthoritySegment: String,
+    /** Percent-decoded host without port, preserving original casing for custom-scheme path promotion. */
+    val rawHost: String,
     val pathSegments: List<String>,
     val queryParameters: Map<String, List<String>>,
 )
@@ -72,15 +72,15 @@ internal fun parseDeepLinkUri(rawUrl: String): ParsedDeepLinkUri? {
     val rawAuthority = if (pathStart >= 0) authorityAndPath.substring(0, pathStart) else authorityAndPath
     val rawPath = if (pathStart >= 0) authorityAndPath.substring(pathStart) else ""
 
-    val host = extractHost(rawAuthority) ?: return null
-    val rawAuthoritySegment = percentDecode(rawAuthority)
+    val rawHost = extractRawHost(rawAuthority) ?: return null
+    val host = rawHost.lowercase()
     val segments = splitPathSegments(rawPath)
     val queryParams = parseQueryParameters(rawQuery)
 
     return ParsedDeepLinkUri(
         scheme = scheme,
         host = host,
-        rawAuthoritySegment = rawAuthoritySegment,
+        rawHost = rawHost,
         pathSegments = segments,
         queryParameters = queryParams,
     )
@@ -187,7 +187,7 @@ private fun isValidScheme(scheme: String): Boolean {
     return scheme.all { it.isLetterOrDigit() || it == '+' || it == '-' || it == '.' }
 }
 
-private fun extractHost(rawAuthority: String): String? {
+private fun extractRawHost(rawAuthority: String): String? {
     if (rawAuthority.isEmpty()) return ""
     // Reject embedded credentials (`user:pass@host`), backslashes (which browsers/parsers normalize
     // inconsistently), and whitespace/control characters to prevent authority spoofing.
@@ -210,7 +210,7 @@ private fun extractHost(rawAuthority: String): String? {
             rawAuthority
         }
     }
-    return percentDecode(hostOnly).lowercase()
+    return percentDecode(hostOnly)
 }
 
 private fun isValidPortSuffix(suffix: String): Boolean =

@@ -67,7 +67,7 @@ private val Material3OverlayRenderer = TrapezeOverlayRenderer { style, onDismiss
 class MainActivity(private val trapeze: Trapeze, private val deepLinkRouter: TrapezeDeepLinkRouter) :
     ComponentActivity() {
 
-    private val pendingDeepLinks = Channel<String>(Channel.BUFFERED)
+    private val pendingDeepLinks = Channel<String>(Channel.CONFLATED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
