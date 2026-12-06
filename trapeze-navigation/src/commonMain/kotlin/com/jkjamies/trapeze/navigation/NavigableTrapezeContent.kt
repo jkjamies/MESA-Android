@@ -265,13 +265,16 @@ private fun createOverlayNavigator(
         parentBackStack.present(screen, style, withNavigationStack)
     }
 
-    override fun appendDeepLinkScreens(screens: List<TrapezeScreen>) {
+    override fun applyDeepLinkStack(screens: List<TrapezeScreen>, append: Boolean) {
         if (parentNavigator is DeepLinkHostNavigator) {
-            parentNavigator.appendDeepLinkScreens(screens)
+            parentNavigator.applyDeepLinkStack(screens, append)
         } else {
-            parentBackStack.dismissOverlaysAbove(overlay.id)
-            parentBackStack.dismissOverlay(overlay.id)
-            screens.forEach { parentBackStack.push(it) }
+            parentBackStack.dismissAllOverlays()
+            if (append) {
+                screens.forEach { parentBackStack.push(it) }
+            } else {
+                parentBackStack.resetRoot(screens)
+            }
         }
     }
 }

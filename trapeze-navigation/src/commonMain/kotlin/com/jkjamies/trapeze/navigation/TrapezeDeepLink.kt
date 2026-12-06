@@ -207,12 +207,11 @@ public class TrapezeDeepLinkRouter private constructor(
         is TrapezeDeepLinkTarget.Stack -> {
             if (target.screens.isEmpty()) {
                 false
+            } else if (navigator is DeepLinkHostNavigator) {
+                navigator.applyDeepLinkStack(target.screens, append = target.append)
+                true
             } else if (target.append) {
-                if (navigator is DeepLinkHostNavigator) {
-                    navigator.appendDeepLinkScreens(target.screens)
-                } else {
-                    target.screens.forEach { navigator.navigate(it) }
-                }
+                target.screens.forEach { navigator.navigate(it) }
                 true
             } else {
                 navigator.resetRoot(target.screens)

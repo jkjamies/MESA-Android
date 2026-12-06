@@ -72,7 +72,7 @@ public fun rememberTrapezeNavigator(backStack: TrapezeBackStack, onRootPop: (() 
 }
 
 internal interface DeepLinkHostNavigator {
-    fun appendDeepLinkScreens(screens: List<TrapezeScreen>)
+    fun applyDeepLinkStack(screens: List<TrapezeScreen>, append: Boolean)
 }
 
 internal class BackStackTrapezeNavigator(internal val backStack: TrapezeBackStack, private val onRootPop: () -> Unit) :
@@ -111,8 +111,12 @@ internal class BackStackTrapezeNavigator(internal val backStack: TrapezeBackStac
         backStack.present(screen, style, withNavigationStack)
     }
 
-    override fun appendDeepLinkScreens(screens: List<TrapezeScreen>) {
-        backStack.dismissAllOverlays()
-        screens.forEach { backStack.push(it) }
+    override fun applyDeepLinkStack(screens: List<TrapezeScreen>, append: Boolean) {
+        if (append) {
+            backStack.dismissAllOverlays()
+            screens.forEach { backStack.push(it) }
+        } else {
+            backStack.resetRoot(screens)
+        }
     }
 }

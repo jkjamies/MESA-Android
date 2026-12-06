@@ -332,6 +332,46 @@ class OverlayNavigationTest {
         backStack.current shouldBe HostScreen("Appended")
         composeTestRule.onNodeWithText("Appended:none").assertIsDisplayed()
     }
+
+    @Test
+    fun replacementDeepLinkThroughSingleScreenOverlayReplacesParentStack() {
+        lateinit var backStack: TrapezeBackStack
+        var modalNavigator: TrapezeNavigator? = null
+        val trapeze = buildTrapeze(onModalNavigator = { modalNavigator = it })
+        val router = TrapezeDeepLinkRouter {
+            route("reset/{name}") { match ->
+                val name = match.param("name") ?: return@route null
+                TrapezeDeepLinkTarget.stack(HostScreen(name))
+            }
+        }
+
+        composeTestRule.setContent {
+            TrapezeCompositionLocals(trapeze) {
+                backStack = rememberSaveableBackStack(root = HostScreen("Home"))
+                val navigator = rememberTrapezeNavigator(backStack)
+                NavigableTrapezeContent(
+                    navigator = navigator,
+                    backStack = backStack,
+                    transition = TrapezeTransitions.None,
+                )
+            }
+        }
+
+        composeTestRule.runOnIdle {
+            backStack.present(ModalScreen(1), TrapezePresentationStyle.Sheet(), withNavigationStack = false)
+        }
+        composeTestRule.onNodeWithText("Modal-1").assertIsDisplayed()
+
+        composeTestRule.runOnIdle {
+            router.handle("mesa://reset/Replaced", modalNavigator!!) shouldBe true
+        }
+        composeTestRule.waitForIdle()
+
+        backStack.overlays shouldHaveSize 0
+        backStack.size shouldBe 1
+        backStack.current shouldBe HostScreen("Replaced")
+        composeTestRule.onNodeWithText("Replaced:none").assertIsDisplayed()
+    }
 }
 
 @Composable
