@@ -156,11 +156,17 @@ private fun TrapezeOverlaysHost(
 ) {
     val overlays = backStack.overlays
     val topOverlay = overlays.lastOrNull()
-    val backDismissible = topOverlay != null &&
-        (topOverlay.style !is TrapezePresentationStyle.Dialog || topOverlay.style.dismissOnBackPress)
 
-    TrapezeBackHandler(enabled = handleBack && backDismissible) {
-        backStack.pop()
+    // Stay enabled for any active overlay so non-dismissible Dialogs swallow Back rather than
+    // letting it leak to the underlying backstack or Activity.
+    TrapezeBackHandler(enabled = handleBack && topOverlay != null) {
+        if (topOverlay != null) {
+            val backDismissible =
+                topOverlay.style !is TrapezePresentationStyle.Dialog || topOverlay.style.dismissOnBackPress
+            if (backDismissible || topOverlay.backStack.size > 1 || topOverlay.backStack.overlays.isNotEmpty()) {
+                backStack.pop()
+            }
+        }
     }
 
     overlays.forEach { overlay ->
@@ -172,27 +178,29 @@ private fun TrapezeOverlaysHost(
                 style = overlay.style,
                 onDismissRequest = { backStack.dismissOverlay(overlay.id) },
             ) {
-                if (overlay.withNavigationStack) {
-                    NavigableTrapezeContent(
-                        navigator = overlayNavigator,
-                        backStack = overlay.backStack,
-                        trapeze = trapeze,
-                        handleBack = handleBack,
-                        transition = transition,
-                        overlayRenderer = overlayRenderer,
-                    )
-                } else {
-                    val entry = overlay.backStack.currentEntry
-                    CompositionLocalProvider(
-                        LocalTrapezeNavigator provides overlayNavigator,
-                        LocalTrapezeBackStack provides overlay.backStack,
-                        LocalTrapezeBackStackEntry provides entry,
-                    ) {
-                        TrapezeContent(
-                            screen = entry.screen,
-                            trapeze = trapeze,
+                ProvideOverlayBackDispatcher {
+                    if (overlay.withNavigationStack) {
+                        NavigableTrapezeContent(
                             navigator = overlayNavigator,
+                            backStack = overlay.backStack,
+                            trapeze = trapeze,
+                            handleBack = handleBack,
+                            transition = transition,
+                            overlayRenderer = overlayRenderer,
                         )
+                    } else {
+                        val entry = overlay.backStack.currentEntry
+                        CompositionLocalProvider(
+                            LocalTrapezeNavigator provides overlayNavigator,
+                            LocalTrapezeBackStack provides overlay.backStack,
+                            LocalTrapezeBackStackEntry provides entry,
+                        ) {
+                            TrapezeContent(
+                                screen = entry.screen,
+                                trapeze = trapeze,
+                                navigator = overlayNavigator,
+                            )
+                        }
                     }
                 }
             }
@@ -203,6 +211,8 @@ private fun TrapezeOverlaysHost(
 private fun createOverlayNavigator(parentBackStack: TrapezeBackStack, overlay: TrapezeOverlayEntry): TrapezeNavigator =
     object : TrapezeNavigator {
         override fun navigate(screen: TrapezeScreen) {
+            if (!overlay.withNavigationStack) return
+            parentBackStack.dismissOverlaysAbove(overlay.id)
             overlay.backStack.push(screen)
         }
 
@@ -221,12 +231,24 @@ private fun createOverlayNavigator(parentBackStack: TrapezeBackStack, overlay: T
         }
 
         override fun popToRoot() {
+            if (!overlay.withNavigationStack) return
+            parentBackStack.dismissOverlaysAbove(overlay.id)
             overlay.backStack.popToRoot()
         }
 
-        override fun popTo(screen: TrapezeScreen): Boolean = overlay.backStack.popTo(screen)
+        override fun popTo(screen: TrapezeScreen): Boolean {
+            if (!overlay.withNavigationStack) return false
+            val popped = overlay.backStack.popTo(screen)
+            if (popped) {
+                parentBackStack.dismissOverlaysAbove(overlay.id)
+            }
+            return popped
+        }
 
         override fun resetRoot(screens: List<TrapezeScreen>) {
+            if (!overlay.withNavigationStack) return
+            if (screens.isEmpty()) return
+            parentBackStack.dismissOverlaysAbove(overlay.id)
             overlay.backStack.resetRoot(screens)
         }
 

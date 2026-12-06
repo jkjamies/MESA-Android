@@ -16,9 +16,12 @@
 
 package com.jkjamies.trapeze
 
+import androidx.compose.runtime.Immutable
+
 /**
  * Visual presentation style for modal overlays opened via [TrapezeNavigator.present].
  */
+@Immutable
 public sealed interface TrapezePresentationStyle {
     /**
      * Presents the screen as a bottom sheet.

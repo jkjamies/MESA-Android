@@ -36,7 +36,7 @@ public fun <T : TrapezeTab> TrapezeTabState.Companion.saver(
     initialTab: T,
     popToRootOnReselect: Boolean = true,
     backBehavior: TrapezeTabBackBehavior = TrapezeTabBackBehavior.SwitchToInitialTab,
-): Saver<TrapezeTabState<T>, Bundle> = Saver(
+): Saver<TrapezeTabState<T>, *> = Saver(
     save = { state ->
         Bundle().apply {
             putString(KEY_SELECTED_TAB, state.selectedTab.id)

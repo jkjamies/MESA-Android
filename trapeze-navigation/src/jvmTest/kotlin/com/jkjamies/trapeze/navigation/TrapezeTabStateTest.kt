@@ -18,6 +18,7 @@ package com.jkjamies.trapeze.navigation
 
 import com.jkjamies.trapeze.TrapezePresentationStyle
 import com.jkjamies.trapeze.TrapezeScreen
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -204,6 +205,90 @@ class TrapezeTabStateTest :
                     state.backStackFor(SampleTab.Search).overlays shouldHaveSize 1
                     state.backStackFor(SampleTab.Search).overlays.single().backStack.current shouldBe
                         TestScreen("filters")
+                }
+            }
+
+            When("handling invalid or nested tab deep link targets") {
+                val state = TrapezeTabState(
+                    tabs = SampleTab.entries,
+                    initialTab = SampleTab.Home,
+                )
+
+                Then("an empty nested stack returns false without mutating tab selection or visited state") {
+                    val handled = state.handle(
+                        TrapezeDeepLinkTarget.tab(
+                            tab = SampleTab.Profile,
+                            target = TrapezeDeepLinkTarget.Stack(emptyList()),
+                        ),
+                    )
+                    handled shouldBe false
+                    state.selectedTab shouldBe SampleTab.Home
+                    state.hasVisited(SampleTab.Profile) shouldBe false
+                }
+
+                Then("a nested Tab target unwraps to the innermost tab without visiting intermediate tabs") {
+                    val handled = state.handle(
+                        TrapezeDeepLinkTarget.tab(
+                            tab = SampleTab.Search,
+                            target = TrapezeDeepLinkTarget.tab(
+                                tab = SampleTab.Profile,
+                                target = TrapezeDeepLinkTarget.stack(
+                                    SampleTab.Profile.rootScreen,
+                                    TestScreen("nested"),
+                                ),
+                            ),
+                        ),
+                    )
+                    handled shouldBe true
+                    state.selectedTab shouldBe SampleTab.Profile
+                    state.hasVisited(SampleTab.Search) shouldBe false
+                    state.hasVisited(SampleTab.Profile) shouldBe true
+                    state.backStackFor(SampleTab.Profile).size shouldBe 2
+                }
+            }
+
+            When("restoring state after a previously selected tab was removed") {
+                val state = TrapezeTabState(
+                    tabs = listOf(SampleTab.Home, SampleTab.Search),
+                    initialTab = SampleTab.Home,
+                    backBehavior = TrapezeTabBackBehavior.HistoryOrder,
+                )
+                state.restore(
+                    selectedId = "removed_tab",
+                    visitedIds = setOf("home", "search", "removed_tab"),
+                    history = listOf("home", "search", "removed_tab"),
+                    restoredStacks = emptyMap(),
+                )
+
+                Then("tabHistory is normalized so its tail always matches selectedTab") {
+                    state.selectedTab shouldBe SampleTab.Home
+                    state.historySnapshot() shouldBe listOf("search", "home")
+                    state.popBack() shouldBe true
+                    state.selectedTab shouldBe SampleTab.Search
+                }
+            }
+
+            When("constructing with duplicate tab IDs or accessing an unregistered tab") {
+                Then("it fails fast with IllegalArgumentException") {
+                    val dupA = object : TrapezeTab {
+                        override val id: String = "dup"
+                        override val rootScreen: TrapezeScreen = TestScreen("a")
+                    }
+                    val dupB = object : TrapezeTab {
+                        override val id: String = "dup"
+                        override val rootScreen: TrapezeScreen = TestScreen("b")
+                    }
+                    shouldThrow<IllegalArgumentException> {
+                        TrapezeTabState(tabs = listOf(dupA, dupB), initialTab = dupA)
+                    }
+
+                    val subset = TrapezeTabState(
+                        tabs = listOf(SampleTab.Home, SampleTab.Search),
+                        initialTab = SampleTab.Home,
+                    )
+                    shouldThrow<IllegalArgumentException> {
+                        subset.backStackFor(SampleTab.Profile)
+                    }
                 }
             }
         }

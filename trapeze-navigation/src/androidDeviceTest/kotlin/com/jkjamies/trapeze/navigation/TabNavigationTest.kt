@@ -132,8 +132,11 @@ class TabNavigationTest {
             initialTab = DemoTab.Home,
             backBehavior = TrapezeTabBackBehavior.HistoryOrder,
         )
-        val saved = with(saver) { SaverScope { true }.save(original) }!!
-        val restored = saver.restore(saved)!!
+
+        @Suppress("UNCHECKED_CAST")
+        val bundleSaver = saver as androidx.compose.runtime.saveable.Saver<TrapezeTabState<DemoTab>, android.os.Bundle>
+        val saved = with(bundleSaver) { SaverScope { true }.save(original) }!!
+        val restored = bundleSaver.restore(saved)!!
 
         restored.selectedTab shouldBe DemoTab.Settings
         restored.hasVisited(DemoTab.Home) shouldBe true
@@ -146,6 +149,53 @@ class TabNavigationTest {
             TabScreen("SettingsRoot"),
             TabScreen("SettingsChild"),
         )
+    }
+
+    @Test
+    fun systemBackInsideTabModalStackPopsStepBeforeDismissingModalAndSwitchingTab() {
+        val trapeze = buildTrapeze()
+        lateinit var tabState: TrapezeTabState<DemoTab>
+
+        composeTestRule.setContent {
+            TrapezeCompositionLocals(trapeze) {
+                tabState = rememberSaveableTabState(tabs = DemoTab.entries, initialTab = DemoTab.Home)
+                TrapezeTabHost(
+                    tabState = tabState,
+                    transition = TrapezeTransitions.None,
+                )
+            }
+        }
+
+        composeTestRule.runOnIdle {
+            tabState.selectTab(DemoTab.Settings)
+            tabState.backStackFor(DemoTab.Settings).present(
+                screen = TabScreen("ModalStep1"),
+                style = com.jkjamies.trapeze.TrapezePresentationStyle.Sheet(),
+                withNavigationStack = true,
+            )
+            tabState.backStackFor(DemoTab.Settings).overlays.single().backStack.push(TabScreen("ModalStep2"))
+        }
+        composeTestRule.onNodeWithText("ModalStep2").assertIsDisplayed()
+
+        val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+
+        // First Back pops Step 2 -> Step 1 inside the modal without dismissing the modal.
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("ModalStep1").assertIsDisplayed()
+        tabState.backStackFor(DemoTab.Settings).overlays.size shouldBe 1
+
+        // Second Back dismisses the modal, revealing SettingsRoot.
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("SettingsRoot").assertIsDisplayed()
+        tabState.backStackFor(DemoTab.Settings).overlays.size shouldBe 0
+
+        // Third Back at Settings tab root switches back to Home tab.
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("HomeRoot").assertIsDisplayed()
+        tabState.selectedTab shouldBe DemoTab.Home
     }
 }
 

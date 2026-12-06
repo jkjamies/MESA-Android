@@ -40,10 +40,12 @@ public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkKt {
 public final class com/jkjamies/trapeze/navigation/TrapezeDeepLinkMatch {
 	public static final field $stable I
 	public final fun boolParam (Ljava/lang/String;)Ljava/lang/Boolean;
+	public final fun boolQuery (Ljava/lang/String;)Ljava/lang/Boolean;
 	public final fun getRemainingPath ()Ljava/util/List;
 	public final fun intParam (Ljava/lang/String;)Ljava/lang/Integer;
 	public final fun intQuery (Ljava/lang/String;)Ljava/lang/Integer;
 	public final fun longParam (Ljava/lang/String;)Ljava/lang/Long;
+	public final fun longQuery (Ljava/lang/String;)Ljava/lang/Long;
 	public final fun param (Ljava/lang/String;)Ljava/lang/String;
 	public final fun query (Ljava/lang/String;)Ljava/lang/String;
 	public final fun queryValues (Ljava/lang/String;)Ljava/util/List;
@@ -171,7 +173,7 @@ public final class com/jkjamies/trapeze/navigation/TrapezeTabBackBehavior : java
 }
 
 public final class com/jkjamies/trapeze/navigation/TrapezeTabHostKt {
-	public static final fun TrapezeTabHost (Lcom/jkjamies/trapeze/navigation/TrapezeTabState;Landroidx/compose/ui/Modifier;Lcom/jkjamies/trapeze/Trapeze;ZLcom/jkjamies/trapeze/navigation/TrapezeOverlayRenderer;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun TrapezeTabHost (Lcom/jkjamies/trapeze/navigation/TrapezeTabState;Landroidx/compose/ui/Modifier;Lcom/jkjamies/trapeze/Trapeze;ZLcom/jkjamies/trapeze/navigation/TrapezeOverlayRenderer;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/jkjamies/trapeze/navigation/TrapezeTabHost_jvmKt {

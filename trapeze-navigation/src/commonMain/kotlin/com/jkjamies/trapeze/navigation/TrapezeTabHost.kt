@@ -75,6 +75,9 @@ public class TrapezeTabState<T : TrapezeTab> internal constructor(
 ) {
     init {
         require(tabs.isNotEmpty()) { "TrapezeTabState requires at least one tab." }
+        require(tabs.mapTo(mutableSetOf()) { it.id }.size == tabs.size) {
+            "TrapezeTabState tabs must have unique ids."
+        }
         require(initialTab in tabs) { "initialTab must be present in tabs." }
     }
 
@@ -84,7 +87,9 @@ public class TrapezeTabState<T : TrapezeTab> internal constructor(
 
     private var visitedTabIds by mutableStateOf(setOf(initialTab.id))
     private var tabHistory by mutableStateOf(listOf(initialTab.id))
-    private val stacks: MutableMap<String, TrapezeBackStack> = mutableMapOf()
+    private val stacks: MutableMap<String, TrapezeBackStack> = mutableMapOf(
+        initialTab.id to TrapezeBackStack(initialTab.rootScreen),
+    )
 
     /** The [TrapezeBackStack] for the currently selected tab. */
     public val currentBackStack: TrapezeBackStack
@@ -102,6 +107,7 @@ public class TrapezeTabState<T : TrapezeTab> internal constructor(
             }
             return
         }
+        stacks.getOrPut(tab.id) { TrapezeBackStack(tab.rootScreen) }
         visitedTabIds = visitedTabIds + tab.id
         tabHistory = tabHistory.filterNot { it == tab.id } + tab.id
         selectedTab = tab
@@ -111,31 +117,29 @@ public class TrapezeTabState<T : TrapezeTab> internal constructor(
     public fun hasVisited(tab: T): Boolean = tab.id in visitedTabIds
 
     /** Returns the isolated [TrapezeBackStack] for [tab], creating it lazily on first access. */
-    public fun backStackFor(tab: T): TrapezeBackStack = stacks.getOrPut(tab.id) { TrapezeBackStack(tab.rootScreen) }
+    public fun backStackFor(tab: T): TrapezeBackStack {
+        require(tab in tabs) { "Tab '${tab.id}' is not registered in this TrapezeTabState." }
+        return stacks.getOrPut(tab.id) { TrapezeBackStack(tab.rootScreen) }
+    }
 
     /**
      * Applies [target] to the appropriate tab (switching tabs for [TrapezeDeepLinkTarget.Tab])
      * and returns `true` when navigation state was updated.
+     *
+     * Validates the resolved tab and nested target before mutating selection so invalid targets
+     * (such as an unrecognized tab or empty [TrapezeDeepLinkTarget.Stack]) leave state unchanged.
      */
-    public fun handle(target: TrapezeDeepLinkTarget): Boolean = when (target) {
-        is TrapezeDeepLinkTarget.Tab -> {
-            val matchedTab = tabs.firstOrNull { it.id == target.tab.id } ?: return false
-            if (matchedTab != selectedTab) {
-                visitedTabIds = visitedTabIds + matchedTab.id
-                tabHistory = tabHistory.filterNot { it == matchedTab.id } + matchedTab.id
-                selectedTab = matchedTab
-            }
-            val nested = target.target
-            if (nested != null) {
-                applyTargetToBackStack(nested, backStackFor(matchedTab))
-            } else {
-                true
-            }
+    public fun handle(target: TrapezeDeepLinkTarget): Boolean {
+        val resolved = resolveTabTarget(target) ?: return false
+        val targetTab = resolved.tab ?: selectedTab
+        if (resolved.tab != null && targetTab != selectedTab) {
+            stacks.getOrPut(targetTab.id) { TrapezeBackStack(targetTab.rootScreen) }
+            visitedTabIds = visitedTabIds + targetTab.id
+            tabHistory = tabHistory.filterNot { it == targetTab.id } + targetTab.id
+            selectedTab = targetTab
         }
-
-        is TrapezeDeepLinkTarget.Stack,
-        is TrapezeDeepLinkTarget.Overlay,
-        -> applyTargetToBackStack(target, currentBackStack)
+        val leaf = resolved.leaf ?: return true
+        return applyLeafTargetToBackStack(leaf, backStackFor(targetTab))
     }
 
     /** Resolves [rawUrl] using [router] and applies the resulting target to this tab state. */
@@ -144,47 +148,54 @@ public class TrapezeTabState<T : TrapezeTab> internal constructor(
         return handle(target)
     }
 
+    internal fun canSwitchTabOnBack(): Boolean = when (backBehavior) {
+        TrapezeTabBackBehavior.SwitchToInitialTab -> selectedTab != initialTab
+        TrapezeTabBackBehavior.HistoryOrder -> tabHistory.size > 1
+        TrapezeTabBackBehavior.ExitAtTabRoot -> false
+    }
+
     internal fun canHandleBack(): Boolean {
         val backStack = currentBackStack
         val topOverlay = backStack.currentOverlay
         if (topOverlay != null) {
-            return topOverlay.style !is TrapezePresentationStyle.Dialog || topOverlay.style.dismissOnBackPress
+            return topOverlay.style !is TrapezePresentationStyle.Dialog ||
+                topOverlay.style.dismissOnBackPress ||
+                topOverlay.backStack.size > 1 ||
+                topOverlay.backStack.overlays.isNotEmpty()
         }
         if (backStack.size > 1) return true
-        return when (backBehavior) {
-            TrapezeTabBackBehavior.SwitchToInitialTab -> selectedTab != initialTab
-            TrapezeTabBackBehavior.HistoryOrder -> tabHistory.size > 1
-            TrapezeTabBackBehavior.ExitAtTabRoot -> false
-        }
+        return canSwitchTabOnBack()
     }
 
     internal fun popBack(): Boolean {
         if (currentBackStack.pop()) return true
-        return when (backBehavior) {
-            TrapezeTabBackBehavior.SwitchToInitialTab -> {
-                if (selectedTab != initialTab) {
-                    tabHistory = listOf(initialTab.id)
-                    selectedTab = initialTab
-                    true
-                } else {
-                    false
-                }
-            }
+        return switchTabOnBack()
+    }
 
-            TrapezeTabBackBehavior.HistoryOrder -> {
-                if (tabHistory.size > 1) {
-                    val remaining = tabHistory.dropLast(1)
-                    val previous = tabs.firstOrNull { it.id == remaining.last() } ?: initialTab
-                    tabHistory = remaining
-                    selectedTab = previous
-                    true
-                } else {
-                    false
-                }
+    internal fun switchTabOnBack(): Boolean = when (backBehavior) {
+        TrapezeTabBackBehavior.SwitchToInitialTab -> {
+            if (selectedTab != initialTab) {
+                tabHistory = listOf(initialTab.id)
+                selectedTab = initialTab
+                true
+            } else {
+                false
             }
-
-            TrapezeTabBackBehavior.ExitAtTabRoot -> false
         }
+
+        TrapezeTabBackBehavior.HistoryOrder -> {
+            if (tabHistory.size > 1) {
+                val remaining = tabHistory.dropLast(1)
+                val previous = tabs.firstOrNull { it.id == remaining.last() } ?: initialTab
+                tabHistory = remaining
+                selectedTab = previous
+                true
+            } else {
+                false
+            }
+        }
+
+        TrapezeTabBackBehavior.ExitAtTabRoot -> false
     }
 
     internal fun visitedIdsSnapshot(): Set<String> = visitedTabIds
@@ -203,20 +214,45 @@ public class TrapezeTabState<T : TrapezeTab> internal constructor(
         val resolvedSelected = tabs.firstOrNull { it.id == selectedId } ?: initialTab
         selectedTab = resolvedSelected
         visitedTabIds = (visitedIds.filterTo(mutableSetOf()) { it in validIds }) + resolvedSelected.id
-        val sanitizedHistory = history.filter { it in validIds }
-        tabHistory = if (sanitizedHistory.isNotEmpty()) sanitizedHistory else listOf(resolvedSelected.id)
+        tabHistory = history.filter { it in validIds && it != resolvedSelected.id }.distinct() + resolvedSelected.id
         stacks.clear()
         restoredStacks.forEach { (id, stack) ->
             if (id in validIds) stacks[id] = stack
         }
+        stacks.getOrPut(resolvedSelected.id) { TrapezeBackStack(resolvedSelected.rootScreen) }
     }
 
-    private fun applyTargetToBackStack(target: TrapezeDeepLinkTarget, backStack: TrapezeBackStack): Boolean =
+    private fun resolveTabTarget(target: TrapezeDeepLinkTarget): ResolvedTabTarget<T>? {
+        var resolvedTab: T? = null
+        var current: TrapezeDeepLinkTarget? = target
+        while (current != null) {
+            when (current) {
+                is TrapezeDeepLinkTarget.Tab -> {
+                    val matched = tabs.firstOrNull { it.id == current.tab.id } ?: return null
+                    resolvedTab = matched
+                    current = current.target
+                }
+
+                is TrapezeDeepLinkTarget.Stack -> {
+                    if (current.screens.isEmpty()) return null
+                    return ResolvedTabTarget(tab = resolvedTab, leaf = current)
+                }
+
+                is TrapezeDeepLinkTarget.Overlay -> {
+                    return ResolvedTabTarget(tab = resolvedTab, leaf = current)
+                }
+            }
+        }
+        return if (resolvedTab != null) ResolvedTabTarget(tab = resolvedTab, leaf = null) else null
+    }
+
+    private fun applyLeafTargetToBackStack(target: TrapezeDeepLinkTarget, backStack: TrapezeBackStack): Boolean =
         when (target) {
             is TrapezeDeepLinkTarget.Stack -> {
                 if (target.screens.isEmpty()) {
                     false
                 } else if (target.append) {
+                    backStack.dismissAllOverlays()
                     target.screens.forEach { backStack.push(it) }
                     true
                 } else {
@@ -234,8 +270,10 @@ public class TrapezeTabState<T : TrapezeTab> internal constructor(
                 true
             }
 
-            is TrapezeDeepLinkTarget.Tab -> handle(target)
+            is TrapezeDeepLinkTarget.Tab -> false
         }
+
+    private data class ResolvedTabTarget<T : TrapezeTab>(val tab: T?, val leaf: TrapezeDeepLinkTarget?)
 
     public companion object
 }
@@ -268,6 +306,8 @@ public expect fun <T : TrapezeTab> rememberSaveableTabState(
  * @param trapeze The [Trapeze] instance to resolve factories from. Defaults to [LocalTrapeze].
  * @param handleBack Whether to intercept platform back to pop overlays, tab stacks, and switch tabs.
  * @param overlayRenderer Renders modal overlays presented within any tab.
+ * @param onRootPop Optional callback invoked when programmatic `navigator.pop()` reaches the root
+ *   and tab back behavior does not switch to another tab.
  * @param transition How one screen gives way to the next within a tab.
  */
 @Composable
@@ -277,28 +317,55 @@ public fun <T : TrapezeTab> TrapezeTabHost(
     trapeze: Trapeze = LocalTrapeze.current,
     handleBack: Boolean = true,
     overlayRenderer: TrapezeOverlayRenderer = TrapezeOverlayRenderer.Default,
+    onRootPop: (() -> Unit)? = null,
     transition: TrapezeTransitionSpec = TrapezeTransitions.SlideHorizontally,
 ) {
     val saveableStateHolder = rememberSaveableStateHolder()
     val activeTab = tabState.selectedTab
     val activeBackStack = tabState.backStackFor(activeTab)
 
-    TrapezeBackHandler(enabled = handleBack && tabState.canHandleBack()) {
-        tabState.popBack()
-    }
+    TabRootBackHandler(
+        tabState = tabState,
+        activeBackStack = activeBackStack,
+        handleBack = handleBack,
+    )
 
     key(activeTab.id) {
-        val navigator = rememberTrapezeNavigator(activeBackStack)
+        val navigator = rememberTrapezeNavigator(activeBackStack) {
+            if (!tabState.switchTabOnBack()) {
+                onRootPop?.invoke()
+            }
+        }
         saveableStateHolder.SaveableStateProvider(key = activeTab.id) {
             NavigableTrapezeContent(
                 navigator = navigator,
                 backStack = activeBackStack,
                 modifier = modifier,
                 trapeze = trapeze,
-                handleBack = false,
+                handleBack = handleBack,
                 overlayRenderer = overlayRenderer,
                 transition = transition,
             )
         }
+    }
+}
+
+/**
+ * Isolated composable scope so reading [TrapezeBackStack.size] / [TrapezeBackStack.overlays]
+ * for tab-root back handling never recomposes [TrapezeTabHost] when pushing or presenting
+ * inside the active tab.
+ */
+@Composable
+private fun <T : TrapezeTab> TabRootBackHandler(
+    tabState: TrapezeTabState<T>,
+    activeBackStack: TrapezeBackStack,
+    handleBack: Boolean,
+) {
+    val enabled = handleBack &&
+        activeBackStack.size == 1 &&
+        activeBackStack.overlays.isEmpty() &&
+        tabState.canSwitchTabOnBack()
+    TrapezeBackHandler(enabled = enabled) {
+        tabState.switchTabOnBack()
     }
 }

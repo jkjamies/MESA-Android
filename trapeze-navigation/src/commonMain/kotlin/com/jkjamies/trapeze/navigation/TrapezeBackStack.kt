@@ -103,6 +103,19 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
         }
     }
 
+    internal fun dismissOverlaysAbove(id: String) {
+        val index = overlays.indexOfFirst { it.id == id }
+        if (index >= 0 && index + 1 < overlays.size) {
+            overlays = overlays.take(index + 1)
+        }
+    }
+
+    internal fun dismissAllOverlays() {
+        if (overlays.isNotEmpty()) {
+            overlays = emptyList()
+        }
+    }
+
     internal fun dismissOverlayWithResult(id: String, key: String, result: TrapezeNavigationResult) {
         val index = overlays.indexOfFirst { it.id == id }
         if (index < 0) return
@@ -131,6 +144,7 @@ public class TrapezeBackStack internal constructor(root: TrapezeScreen) {
     }
 
     internal fun setResult(entryId: String, key: String, result: TrapezeNavigationResult) {
+        if (_entries.none { it.id == entryId }) return
         val forEntry = resultsByEntry[entryId].orEmpty() + (key to result)
         resultsByEntry = resultsByEntry + (entryId to forEntry)
     }

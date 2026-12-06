@@ -16,9 +16,27 @@
 
 package com.jkjamies.trapeze.navigation
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalView
 
 @Composable
 internal actual fun TrapezeBackHandler(enabled: Boolean, onBack: () -> Unit) {
     androidx.activity.compose.BackHandler(enabled = enabled, onBack = onBack)
+}
+
+@Composable
+internal actual fun ProvideOverlayBackDispatcher(content: @Composable () -> Unit) {
+    val view = LocalView.current
+    val overlayOwner = remember(view) { view.findViewTreeOnBackPressedDispatcherOwner() }
+    if (overlayOwner != null) {
+        CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides overlayOwner) {
+            content()
+        }
+    } else {
+        content()
+    }
 }

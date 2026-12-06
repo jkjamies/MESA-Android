@@ -44,7 +44,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.android.ActivityKey
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 private val Material3OverlayRenderer = TrapezeOverlayRenderer { style, onDismissRequest, content ->
@@ -66,13 +67,13 @@ private val Material3OverlayRenderer = TrapezeOverlayRenderer { style, onDismiss
 class MainActivity(private val trapeze: Trapeze, private val deepLinkRouter: TrapezeDeepLinkRouter) :
     ComponentActivity() {
 
-    private val pendingDeepLink = MutableStateFlow<String?>(null)
+    private val pendingDeepLinks = Channel<String>(Channel.BUFFERED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) {
-            pendingDeepLink.value = intent?.toDeepLinkUrl()
+            intent?.toDeepLinkUrl()?.let(pendingDeepLinks::trySend)
         }
         setContent {
             TrapezeTheme {
@@ -81,11 +82,8 @@ class MainActivity(private val trapeze: Trapeze, private val deepLinkRouter: Tra
                     val navigator = rememberTrapezeNavigator(backStack)
 
                     LaunchedEffect(navigator) {
-                        pendingDeepLink.collect { url ->
-                            if (url != null) {
-                                deepLinkRouter.handle(url, navigator)
-                                pendingDeepLink.value = null
-                            }
+                        pendingDeepLinks.receiveAsFlow().collect { url ->
+                            deepLinkRouter.handle(url, navigator)
                         }
                     }
 
@@ -105,6 +103,6 @@ class MainActivity(private val trapeze: Trapeze, private val deepLinkRouter: Tra
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        pendingDeepLink.value = intent.toDeepLinkUrl()
+        intent.toDeepLinkUrl()?.let(pendingDeepLinks::trySend)
     }
 }

@@ -189,4 +189,131 @@ class TrapezeDeepLinkRouterTest :
                 }
             }
         }
+
+        Given("routes with overlapping exact, wildcard, and catch-all patterns") {
+            val permutations = listOf(
+                listOf("docs", "docs/*", "docs/api/**"),
+                listOf("docs", "docs/api/**", "docs/*"),
+                listOf("docs/*", "docs", "docs/api/**"),
+                listOf("docs/*", "docs/api/**", "docs"),
+                listOf("docs/api/**", "docs", "docs/*"),
+                listOf("docs/api/**", "docs/*", "docs"),
+            )
+
+            When("registered in every possible permutation") {
+                Then("specificity sorting is strictly transitive and picks the same winner every time") {
+                    val apiRest = compilePathPattern("docs/api/**")
+                    val wildcard = compilePathPattern("docs/*")
+                    val exact = compilePathPattern("docs")
+
+                    compareRouteSpecificity(apiRest, apiRest) shouldBe 0
+                    compareRouteSpecificity(wildcard, wildcard) shouldBe 0
+                    compareRouteSpecificity(exact, exact) shouldBe 0
+                    (compareRouteSpecificity(apiRest, wildcard) < 0).shouldBeTrue()
+                    (compareRouteSpecificity(wildcard, exact) < 0).shouldBeTrue()
+                    (compareRouteSpecificity(apiRest, exact) < 0).shouldBeTrue()
+                    (compareRouteSpecificity(wildcard, apiRest) > 0).shouldBeTrue()
+                    (compareRouteSpecificity(exact, wildcard) > 0).shouldBeTrue()
+                    (compareRouteSpecificity(exact, apiRest) > 0).shouldBeTrue()
+
+                    permutations.forEach { order ->
+                        val router = TrapezeDeepLinkRouter {
+                            order.forEach { pattern ->
+                                route(pattern) { TrapezeDeepLinkTarget.stack(DocsScreen(listOf(pattern))) }
+                            }
+                        }
+                        router.resolve("mesa://docs") shouldBe
+                            TrapezeDeepLinkTarget.stack(DocsScreen(listOf("docs")))
+                        router.resolve("mesa://docs/guide") shouldBe
+                            TrapezeDeepLinkTarget.stack(DocsScreen(listOf("docs/*")))
+                        router.resolve("mesa://docs/api/v1/users") shouldBe
+                            TrapezeDeepLinkTarget.stack(DocsScreen(listOf("docs/api/**")))
+                    }
+                }
+            }
+        }
+
+        Given("a router with strict authority and segment validation") {
+            var capturedHandle: String? = null
+            var capturedLong: Long? = null
+            var capturedBool: Boolean? = null
+
+            val router = TrapezeDeepLinkRouter {
+                allowSchemes("mesa", "https")
+                allowHosts("mesa.app", "[::1]")
+                route("MyProfile/{id}") { match ->
+                    val id = match.intParam("id") ?: return@route null
+                    capturedLong = match.longQuery("ts")
+                    capturedBool = match.boolQuery("active")
+                    TrapezeDeepLinkTarget.stack(DetailScreen(id = id))
+                }
+                route("{handle}") { match ->
+                    capturedHandle = match.param("handle")
+                    TrapezeDeepLinkTarget.stack(HomeScreen(tab = "handle"))
+                }
+            }
+
+            When("receiving spoofing authorities or interior empty segments") {
+                Then("they are rejected") {
+                    router.resolve("https://evil.com@mesa.app/MyProfile/1").shouldBeNull()
+                    router.resolve("https://evil.com\\@mesa.app/MyProfile/1").shouldBeNull()
+                    router.resolve("https://mesa.app/MyProfile//1").shouldBeNull()
+                    router.resolve("https://mesa.app:badport/MyProfile/1").shouldBeNull()
+                }
+            }
+
+            When("receiving custom-scheme URLs with mixed-case host or IPv6 web URLs") {
+                Then("original casing is preserved and IPv6 hosts match") {
+                    router.resolve("mesa://MyProfile/7?ts=123456789012&active=TRUE") shouldBe
+                        TrapezeDeepLinkTarget.stack(DetailScreen(id = 7))
+                    capturedLong shouldBe 123456789012L
+                    capturedBool shouldBe true
+
+                    router.resolve("mesa://Alice_42") shouldBe
+                        TrapezeDeepLinkTarget.stack(HomeScreen(tab = "handle"))
+                    capturedHandle shouldBe "Alice_42"
+
+                    router.resolve("https://[::1]:8080/MyProfile/9") shouldBe
+                        TrapezeDeepLinkTarget.stack(DetailScreen(id = 9))
+                }
+            }
+
+            When("building routes with empty or duplicate parameter names") {
+                Then("it fails fast with IllegalArgumentException") {
+                    shouldThrow<IllegalArgumentException> {
+                        TrapezeDeepLinkRouter { route("items/{}") { TrapezeDeepLinkTarget.stack(HomeScreen()) } }
+                    }
+                    shouldThrow<IllegalArgumentException> {
+                        TrapezeDeepLinkRouter { route("items/:") { TrapezeDeepLinkTarget.stack(HomeScreen()) } }
+                    }
+                    shouldThrow<IllegalArgumentException> {
+                        TrapezeDeepLinkRouter {
+                            route("items/{id}/sub/{id}") { TrapezeDeepLinkTarget.stack(HomeScreen()) }
+                        }
+                    }
+                }
+            }
+
+            When("handling an append target on a BackStackTrapezeNavigator with an active overlay") {
+                val backStack = TrapezeBackStack(HomeScreen())
+                backStack.present(
+                    screen = NewItemScreen,
+                    style = com.jkjamies.trapeze.TrapezePresentationStyle.Sheet(),
+                    withNavigationStack = false,
+                )
+                val nav = BackStackTrapezeNavigator(backStack = backStack, onRootPop = {})
+                val appendRouter = TrapezeDeepLinkRouter {
+                    route("detail/{id}") { match ->
+                        val id = match.intParam("id") ?: return@route null
+                        TrapezeDeepLinkTarget.stack(DetailScreen(id = id), append = true)
+                    }
+                }
+
+                Then("active overlays are dismissed before appending") {
+                    appendRouter.handle("mesa://detail/5", nav).shouldBeTrue()
+                    backStack.overlays shouldBe emptyList()
+                    backStack.current shouldBe DetailScreen(id = 5)
+                }
+            }
+        }
     })
